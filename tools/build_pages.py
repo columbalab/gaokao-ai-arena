@@ -26,7 +26,7 @@ import shutil
 from typing import Any, Dict, List
 
 
-REPO_URL = "https://github.com/TheChosenShallBeKing/gaokao-ai-arena"
+REPO_URL = "https://github.com/columbalab/gaokao-ai-arena"
 TEAM_NAME = "「众从帮」课题实验组"
 
 

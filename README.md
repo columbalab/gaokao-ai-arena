@@ -2,8 +2,8 @@
 
 > **「众从帮」综合实践课题实验组** · 面向新高考理科（数学 / 物理 / 化学 / 生物）的大模型教育能力多维实证评测工程
 
-- 🌐 **在线评测总榜 & 实机编译 PDF 样卷库**：[https://thechosenshallbeking.github.io/gaokao-ai-arena/](https://thechosenshallbeking.github.io/gaokao-ai-arena/)
-- ⚖️ **师生零服务器双盲评审台 (Human-AI Arena Demo)**：[https://thechosenshallbeking.github.io/gaokao-ai-arena/arena.html](https://thechosenshallbeking.github.io/gaokao-ai-arena/arena.html)
+- 🌐 **在线评测总榜 & 实机编译 PDF 样卷库**：[https://columbalab.github.io/gaokao-ai-arena/](https://columbalab.github.io/gaokao-ai-arena/)
+- ⚖️ **师生零服务器双盲评审台 (Human-AI Arena Demo)**：[https://columbalab.github.io/gaokao-ai-arena/arena.html](https://columbalab.github.io/gaokao-ai-arena/arena.html)
 
 ---
 
@@ -57,7 +57,7 @@ gaokao-ai-arena/
 
 ```bash
 # 1. 克隆仓库并执行离线全链路自检（调用本机 XeLaTeX，0 API 消耗）
-git clone https://github.com/TheChosenShallBeKing/gaokao-ai-arena.git
+git clone https://github.com/columbalab/gaokao-ai-arena.git
 cd gaokao-ai-arena
 python run_bench.py --dry-run --limit 6
 
