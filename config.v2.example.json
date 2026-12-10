@@ -1,0 +1,103 @@
+{
+  "_comment": "v2 实验组候选模型配置模板：国模（DeepSeek/Kimi/Qwen）通过任意 OpenAI 兼容聚合站接入，只需统一改 base_url 即可",
+  "concurrency": 3,
+  "enable_track_b_tex_autofix": true,
+  "enable_pairwise_elo": true,
+  "pairwise_case_limit": 8,
+  "candidates": [
+    {
+      "name": "Gemini-4-Carbon",
+      "provider": "gemini",
+      "model": "gemini-4-carbon-medium",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Gemini-4-Neon",
+      "provider": "gemini",
+      "model": "gemini-4-neon-medium",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Gemini-4-Hydrogen",
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen-medium",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Claude-Opus-5.5",
+      "provider": "anthropic",
+      "model": "claude-opus-5-5-medium",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Claude-Sonnet-5.5",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "DeepSeek-v4.1-Flash",
+      "provider": "openai",
+      "base_url": "https://你的聚合站域名/v1",
+      "api_key_env": "AGGREGATOR_API_KEY",
+      "model": "deepseek-v4.1-flash",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Kimi-3.1-Pro",
+      "provider": "openai",
+      "base_url": "https://你的聚合站域名/v1",
+      "api_key_env": "AGGREGATOR_API_KEY",
+      "model": "kimi-3.1-pro",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    },
+    {
+      "name": "Qwen-4-Max",
+      "provider": "openai",
+      "base_url": "https://你的聚合站域名/v1",
+      "api_key_env": "AGGREGATOR_API_KEY",
+      "model": "qwen4-max",
+      "temperature": 0.2,
+      "max_tokens": 16384
+    }
+  ],
+  "judges": [
+    {
+      "name": "Judge-Gemini-Carbon",
+      "provider": "gemini",
+      "model": "gemini-4-carbon-medium",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 4096
+    },
+    {
+      "name": "Judge-Claude-Sonnet",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5-medium",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 4096
+    },
+    {
+      "name": "Judge-Qwen4-Max",
+      "provider": "openai",
+      "base_url": "https://你的聚合站域名/v1",
+      "api_key_env": "AGGREGATOR_API_KEY",
+      "model": "qwen4-max",
+      "temperature": 0.0,
+      "max_tokens": 4096
+    }
+  ]
+}

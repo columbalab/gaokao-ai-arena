@@ -1,0 +1,25 @@
+# === API Keys & Local Configs (严禁入库) ===
+config.json
+config.*.local.json
+.env
+.env.*
+
+# === 双盲实验私密揭盲密钥（问卷回收结束前严禁公开，防双盲穿帮！） ===
+**/.secret_map.json
+**/human_arena_key.json
+**/blind_votes/
+
+# === 本地运行原始缓存与包含本机绝对路径的中间产物 ===
+runs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# === LaTeX 编译临时辅助文件 ===
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

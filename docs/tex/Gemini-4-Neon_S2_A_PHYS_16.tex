@@ -1,0 +1,446 @@
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[a4paper, left=2.2cm, right=2.2cm, top=2.4cm, bottom=2.4cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, tabularx, array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathmorphing}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{deepblue}{RGB}{24, 62, 118}
+\definecolor{softblue}{RGB}{236, 243, 252}
+\definecolor{warmamber}{RGB}{180, 95, 6}
+\definecolor{softamber}{RGB}{254, 247, 232}
+\definecolor{forest}{RGB}{28, 107, 68}
+\definecolor{softgreen}{RGB}{235, 248, 240}
+\definecolor{crimson}{RGB}{158, 27, 50}
+\definecolor{softred}{RGB}{253, 238, 240}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}广东高二物理专题探究工作册}
+\fancyhead[R]{\small\color{gray}一维弹性碰撞“质心速度对称反演法”}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{guidebox}[1]{
+  enhanced, breakable,
+  colback=softblue, colframe=deepblue,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{anchorbox}[1]{
+  enhanced, breakable,
+  colback=softamber, colframe=warmamber,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.7pt, arc=3pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt
+}
+
+\newtcolorbox{ahabox}[1]{
+  enhanced, breakable,
+  colback=softgreen, colframe=forest,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{exambox}[1]{
+  enhanced, breakable,
+  colback=softred, colframe=crimson,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newcommand{\qtag}[1]{\noindent\textbf{\color{deepblue}【探究 #1】}}
+\newcommand{\vcom}{v_{\text{共}}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 告别联立二次方程算错号}\\[6pt]
+  {\large\bfseries 一维弹性碰撞的“质心速度对称反演法”渐进式探究工作册}\\[6pt]
+  {\small\color{gray} 适用对象：广东新高考高二物理 \quad|\quad 范式：波利亚渐进式探究（题解严格分离）}
+\end{center}
+
+\vspace{4pt}
+
+\begin{guidebox}{导学说明与使用纪律}
+\textbf{一、为什么做这份探究册？}在广东高考力学压轴题中，一维弹性碰撞几乎年年登场，且常常披着“轻弹簧”“光滑圆弧滑块”的外衣。许多同学一看到弹性碰撞就硬着头皮联立动量守恒与动能守恒，展开一元二次方程时动辄漏项、算错正负号，耗掉 5 分钟还丢了后续全部分数。
+
+本工作册带你从一道极简的数字算例出发，亲手发现弹性碰撞背后惊人的几何对称性——\textbf{初末速度关于共速（质心速度）$\vcom$ 严格镜像对称}（$v_{\text{末}} = 2\vcom - v_{\text{初}}$），让你实现\textbf{草稿纸 3 秒零失误口算，卷面稳拿原始方程满分}。
+
+\textbf{二、使用纪律}：全册严格分为\textbf{第一部分（问题卷，共 4 关 10 题）}与\textbf{第二部分（解析卷）}。请务必亲手算完第一部分所有问题，再翻看第二部分对照核验。
+\end{guidebox}
+
+\vspace{4pt}
+
+\noindent\textbf{\color{deepblue}【关卡总览表】}
+\vspace{2pt}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{1.5cm} p{3.1cm} >{\centering\arraybackslash}p{1.6cm} X}
+\toprule
+\textbf{关卡} & \textbf{核心主题} & \textbf{题号范围} & \textbf{探究目标与能力进阶} \\
+\midrule
+第一关 & 具象数字破冰 & 探究 1--3 & 手算 $3\text{ kg}$ 撞 $1\text{ kg}$ 弹性碰撞，发现相对速度反转与“关于 $\vcom$ 对称跳板”规律 \\
+第二关 & 一般质量与追迎通杀 & 探究 4--6 & 证明带正负号任意初速下的 $v'_i = 2\vcom - v_{i0}$，一键推导三大经典特例与迎面相撞 \\
+第三关 & 弹簧与圆弧滑块统一 & 探究 7--8 & 识别“轻弹簧原长分离”与“光滑圆弧滑回分离”的弹性碰撞本质，锁定中间共速态 \\
+第四关 & 广东高考大题满分落地 & 探究 9--10 & 掌握“草稿纸 3 秒反演防错 + 卷面两行原始方程稳拿满分”的考场双轨策略 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\newpage
+
+% ====================================================================
+\section*{\color{deepblue} 第一部分：渐进式探究问题卷}
+\addcontentsline{toc}{section}{第一部分：渐进式探究问题卷}
+% ====================================================================
+
+\subsection*{第一关：具象数字破冰——发现速度的对称跳板}
+
+\qtag{1}（平方差降次法）光滑水平面上，质量为 $m_1 = 3\text{ kg}$ 的小球甲以 $v_{10} = 8\text{ m/s}$ 的速度向右运动，与静止在前方、质量为 $m_2 = 1\text{ kg}$ 的小球乙发生一维弹性正碰。取向右为正方向，设碰后两球速度分别为 $v_1, v_2$。
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 写出动量守恒方程，并将含 $m_1$ 的项移到等号左边、含 $m_2$ 的项移到等号右边；
+  \item 写出机械能（动能）守恒方程，同样将含 $m_1$ 的项移到左边、含 $m_2$ 的项移到右边，并用平方差公式 $a^2 - b^2 = (a - b)(a + b)$ 因式分解；
+  \item 将 (2) 式除以 (1) 式（思考：为什么可以除？什么情况下除数为零？），得到关于 $v_1, v_2$ 的一次关系式，并求碰后速度 $v_1$ 与 $v_2$ 的数值。
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{2}（共速态对比实验）仍沿用探究 1 的两球（$m_1 = 3\text{ kg}, v_{10} = 8\text{ m/s}$；$m_2 = 1\text{ kg}, v_{20} = 0$）。
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 假设两球发生的是\textbf{完全非弹性碰撞}（或两球间夹着一根轻弹簧，压缩到最短的瞬间），求两球达到的共同速度 $\vcom$；
+  \item 将你算出的 $\vcom$ 与探究 1 的初、末速度填在下表的空白处，观察每个小球“碰前速度 $\to$ 共速 $\to$ 碰后速度”的差值变化：
+\end{enumerate}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{0.92\textwidth}{>{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\toprule
+\textbf{研究对象} & \textbf{碰前速度 $v_{\text{初}}$} & \textbf{共速 $\vcom$} & \textbf{碰后速度 $v_{\text{末}}$} & \textbf{$v_{\text{初}} + v_{\text{末}}$ 与 $2\vcom$ 比较} \\
+\midrule
+小球甲 & $8\text{ m/s}$ & \underline{\hspace{1.8cm}} & \underline{\hspace{1.8cm}} & \underline{\hspace{2.5cm}} \\
+小球乙 & $0\text{ m/s}$ & \underline{\hspace{1.8cm}} & \underline{\hspace{1.8cm}} & \underline{\hspace{2.5cm}} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{4pt}
+\qtag{3}（图像直觉建构）根据探究 2 表格中的数字特征，试着在下方示意图的基础上思考：如果把弹性碰撞的极短过程拆分为\textbf{“压缩阶段（初态 $\to$ 共速）”}和\textbf{“恢复阶段（共速 $\to$ 末态）”}，两个阶段中每个小球的速度改变量 $\Delta v$ 有什么数量关系？请据此写出用 $\vcom$ 与 $v_{\text{初}}$ 直接表示 $v_{\text{末}}$ 的猜想公式。
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, >=Stealth]
+  % 左侧：数轴对称跳板示意
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries, deepblue] at (3.2, 2.2) {(a) 速度数轴对称跳板示意};
+    \draw[->, thick] (0, 0) -- (6.8, 0) node[right] {$v/(\text{m}\cdot\text{s}^{-1})$};
+    \foreach \x/\val in {0.5/0, 2.3/4, 3.2/6, 4.1/8, 5.9/12}{
+      \draw (\x, -0.08) -- (\x, 0.08);
+      \node[below, font=\footnotesize] at (\x, -0.1) {$\val$};
+    }
+    % 共速对称轴
+    \draw[dashed, crimson, very thick] (3.2, -0.5) -- (3.2, 1.75);
+    \node[crimson, above, font=\footnotesize\bfseries] at (3.2, 1.65) {$\vcom$};
+    % 甲球跳跃箭头 (8 -> 4)
+    \draw[->, deepblue, thick, bend right=48] (4.1, 0.15) to node[above, font=\footnotesize] {甲：$v_{10} \to v_1$} (2.3, 0.15);
+    % 乙球跳跃箭头 (0 -> 12)
+    \draw[->, forest, thick, bend left=32] (0.5, 0.15) to node[above, font=\footnotesize] {乙：$v_{20} \to v_2$} (5.9, 0.15);
+  \end{scope}
+
+  % 右侧：v-t 图像对称示意
+  \begin{scope}[xshift=8.2cm]
+    \node[font=\small\bfseries, deepblue] at (2.8, 2.2) {(b) 碰撞过程 $v$-$t$ 对称曲线};
+    \draw[->, thick] (0, 0) -- (5.6, 0) node[right] {$t$};
+    \draw[->, thick] (0, 0) -- (0, 2.0) node[above] {$v$};
+    % 共速水平虚线
+    \draw[dashed, crimson, thick] (0, 0.9) -- (5.2, 0.9);
+    \node[left, crimson, font=\footnotesize] at (0, 0.9) {$\vcom$};
+    % 压缩最短时刻 t_0
+    \draw[dashed, gray] (2.6, 0) -- (2.6, 1.85);
+    \node[below, font=\footnotesize] at (2.6, 0) {$t_{\text{共}}$};
+    % 甲的 v-t 曲线 (1.2 -> 0.9 -> 0.6)
+    \draw[deepblue, very thick] (0, 1.2) -- (1.0, 1.2) .. controls (1.8, 1.2) and (2.1, 0.9) .. (2.6, 0.9) .. controls (3.1, 0.9) and (3.4, 0.6) .. (4.2, 0.6) -- (5.2, 0.6);
+    \node[left, deepblue, font=\footnotesize] at (0, 1.2) {$v_{10}$};
+    \node[right, deepblue, font=\footnotesize] at (5.2, 0.6) {$v_1$};
+    % 乙的 v-t 曲线 (0 -> 0.9 -> 1.8)
+    \draw[forest, very thick] (0, 0) -- (1.0, 0) .. controls (1.8, 0) and (2.1, 0.9) .. (2.6, 0.9) .. controls (3.1, 0.9) and (3.4, 1.8) .. (4.2, 1.8) -- (5.2, 1.8);
+    \node[left, forest, font=\footnotesize] at (0, 0.08) {$v_{20}$};
+    \node[right, forest, font=\footnotesize] at (5.2, 1.8) {$v_2$};
+    % 阶段标注
+    \node[font=\scriptsize, gray] at (1.8, 0.22) {压缩阶段};
+    \node[font=\scriptsize, gray] at (3.4, 0.22) {恢复阶段};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{anchorbox}{第一关概念锚点提示}
+在一维弹性碰撞中，恢复阶段弹力做的功与压缩阶段完全对称，弹力冲量也恰好等于压缩阶段的一倍！因此“压缩阶段速度变了多少，恢复阶段就沿着同一方向再变多少”。
+\end{anchorbox}
+
+% --------------------------------------------------------------------
+\subsection*{第二关：一般质量与追碰、迎碰全情形通杀}
+
+\qtag{4}（一般公式的严格证明）设质量为 $m_1, m_2$ 的两物体沿同一直线运动，碰前带符号的速度分别为 $v_{10}, v_{20}$（不要求 $v_{20} = 0$），发生一维弹性碰撞后的速度为 $v_1, v_2$。定义系统质心速度（即假设共速时的速度）为
+\[
+  \vcom = \frac{m_1 v_{10} + m_2 v_{20}}{m_1 + m_2}.
+\]
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 用平方差因式分解法，证明相对速度反转关系：$v_{10} - v_{20} = v_2 - v_1$（即“接近速度 $=$ 分离速度”）；
+  \item 结合动量守恒方程 $m_1 v_1 + m_2 v_2 = (m_1 + m_2)\vcom$ 与上述相对速度关系，消去 $v_2$，严格证明：
+  \[
+    v_1 = 2\vcom - v_{10}, \qquad v_2 = 2\vcom - v_{20}.
+  \]
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{5}（一键秒推三大特例）利用刚刚证明的 $v_i = 2\vcom - v_{i0}$，在 30 秒内推演以下三种高考高频特例的碰后速度（设乙球碰前静止 $v_{20} = 0$，仅特例 (1) 允许 $v_{20} \neq 0$）：
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 等质量碰撞（$m_1 = m_2$，任意 $v_{10}, v_{20}$）：先写 $\vcom$，再算 $v_1, v_2$；
+  \item 极重撞极轻（$m_1 \gg m_2$，$v_{20} = 0$）：先估 $\vcom$ 的极限值，再算 $v_1, v_2$；
+  \item 极轻撞极重（$m_1 \ll m_2$，$v_{20} = 0$）：先估 $\vcom$ 的极限值，再算 $v_1, v_2$。
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{6}（迎面相撞正负号实战）光滑水平面上，质量 $m_1 = 2\text{ kg}$ 的滑块 A 以 $v_{10} = 4\text{ m/s}$ 向右运动，与迎面而来、质量 $m_2 = 3\text{ kg}$、速率为 $6\text{ m/s}$ 的滑块 B 发生一维弹性正碰。
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 取向右为正方向，写出 $v_{10}, v_{20}$ 的带符号数值，并计算 $\vcom$；
+  \item 用对称反演公式一步算出碰后 $v_1, v_2$，并说明两滑块碰后的运动方向；
+  \item 反向核验：计算碰前与碰后的系统总动量和总动能，确认无误。
+\end{enumerate}
+
+\begin{anchorbox}{第二关概念锚点提示}
+使用 $v'_i = 2\vcom - v_{i0}$ 时，唯一必须守住的底线是\textbf{先规定正方向，所有速度（包括 $\vcom$）一律带正负号代入}！算出的结果自带正负号，直接告诉你碰后是否反弹。
+\end{anchorbox}
+
+% --------------------------------------------------------------------
+\subsection*{第三关：看穿马甲——弹簧模型与光滑圆弧滑块模型统一}
+
+\qtag{7}（轻弹簧碰撞模型）光滑水平面上，质量 $m_1 = 2\text{ kg}$ 的滑块 A 以 $v_0 = 6\text{ m/s}$ 向右运动，撞上静止的、左端固定有轻质弹簧的质量 $m_2 = 4\text{ kg}$ 的滑块 B。
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 弹簧压缩到最短时，A、B 两滑块的速度分别是多少？此时弹簧储存的最大弹性势能 $E_{p\max}$ 是多少？
+  \item 当弹簧再次恢复原长、A 与弹簧分离的瞬间，为什么整个过程与“无弹簧的一维弹性碰撞”在动量与能量方程上完全等价？直接用对称反演法口算出分离时 A、B 的速度 $v_A, v_B$。
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{8}（光滑圆弧轨道模型）光滑水平面上静止放置一个质量 $M = 3\text{ kg}$ 的光滑四分之一圆弧槽（底端与水平面平滑相切，半径足够大，小球不会从顶端飞出）。现有一质量 $m = 1\text{ kg}$ 的小球以 $v_0 = 4\text{ m/s}$ 的水平速度从左端冲上圆弧槽。
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 小球上升到最高点时，小球与圆弧槽的水平速度分别是多少？小球上升的最大高度 $h_{\max}$ 是多少（取 $g = 10\text{ m/s}^2$）？
+  \item 随后小球沿圆弧槽滑回底端并离开圆弧槽。整个过程水平方向动量守恒吗？系统机械能守恒吗？
+  \item 直接用对称反演法求出小球滑离圆弧槽瞬间，小球与圆弧槽的速度 $v_m, v_M$。
+\end{enumerate}
+
+\begin{anchorbox}{第三关概念锚点提示}
+凡是满足\textbf{“某方向动量守恒 + 始末态弹性势能/重力势能归零且无摩擦生热”}的双体相互作用过程（如轻弹簧原长分离、光滑圆弧滑回分离、静电力斥开至无穷远），其初末态速度关系\textbf{100\% 等价于一维弹性碰撞}！
+\end{anchorbox}
+
+% --------------------------------------------------------------------
+\subsection*{第四关：广东高考物理大题满分无痕落地}
+
+\qtag{9}（考场阅卷红线诊断）某同学在广东新高考物理压轴题中遇到一维弹性碰撞，在答题卡上直接写道：“由质心速度公式得 $\vcom = \frac{m_1 v_0}{m_1 + m_2} = 6\text{ m/s}$，由对称反演得 $v_1 = 2\vcom - v_0 = 4\text{ m/s}$，$v_2 = 2\vcom - 0 = 12\text{ m/s}$。”虽然数值全对，但该问满分 6 分却被阅卷组扣掉了 4 分！请诊断他被扣分的根本原因。
+
+\vspace{4pt}
+\qtag{10}（双轨满分实战演练）综合考题：光滑水平面上静止着质量 $m_B = 4\text{ kg}$ 的滑块 B，质量 $m_A = 1\text{ kg}$ 的滑块 A 以 $v_0 = 10\text{ m/s}$ 向右与 B 发生弹性正碰；碰后 B 滑上一段长为 $L = 2\text{ m}$、动摩擦因数 $\mu = 0.2$ 的粗糙水平面（$g = 10\text{ m/s}^2$）。请分栏完成：
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item \textbf{草稿纸 3 秒锁死区}：写出你用对称反演法口算 $v_A, v_B$ 的极简草稿；
+  \item \textbf{答题卡满分书写区}：写出能拿满 100\% 过程分与结果分的标准卷面解答（求碰后 $v_A, v_B$ 及 B 滑出粗糙面时的速度 $v_B'$）。
+\end{enumerate}
+
+\begin{anchorbox}{第四关概念锚点提示}
+广东高考物理计算题实行\textbf{“按原始规律方程给分”}原则：写对原始的动量守恒与机械能守恒方程，紧接着写“解得 $v_1 = \dots,\; v_2 = \dots$”，不写中间繁琐的二次方程消元草稿\textbf{一分不扣}；但跳过原始方程直接写二级结论，则必然丢掉核心规律分！
+\end{anchorbox}
+
+\newpage
+
+% ====================================================================
+\section*{\color{deepblue} 第二部分：分步提示与完整解析卷（通关对照手册）}
+\addcontentsline{toc}{section}{第二部分：分步提示与完整解析卷（通关对照手册）}
+% ====================================================================
+
+\subsection*{第一关解析：具象数字破冰}
+
+\qtag{1 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 动量守恒：$m_1 v_{10} = m_1 v_1 + m_2 v_2$，移项得：
+  \[
+    3(8 - v_1) = 1 \cdot v_2 \qquad \text{(式 1)}
+  \]
+  \item 动能守恒：$\frac{1}{2}m_1 v_{10}^2 = \frac{1}{2}m_1 v_1^2 + \frac{1}{2}m_2 v_2^2$，消去 $\frac{1}{2}$ 并移项因式分解：
+  \[
+    3(8 - v_1)(8 + v_1) = 1 \cdot v_2^2 \qquad \text{(式 2)}
+  \]
+  \item 因两球发生碰撞后状态必然改变，故 $v_1 \neq 8\text{ m/s}$ 且 $v_2 \neq 0$（即式 1 两边均非零，这是可以相除的前提；若除数为零则对应“未发生碰撞、穿透而过”的平凡解）。用 (式 2) 除以 (式 1) 得：
+  \[
+    8 + v_1 = v_2 \iff v_2 - v_1 = 8\text{ m/s}.
+  \]
+  将其代入 (式 1)：$3(8 - v_1) = 8 + v_1 \implies 24 - 3v_1 = 8 + v_1 \implies 4v_1 = 16$，解得：
+  \[
+    v_1 = 4\text{ m/s}, \qquad v_2 = 12\text{ m/s}.
+  \]
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{2 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 由完全非弹性碰撞动量守恒 $m_1 v_{10} = (m_1 + m_2)\vcom$，得：
+  \[
+    \vcom = \frac{3\times 8 + 1\times 0}{3 + 1} = 6\text{ m/s}.
+  \]
+  \item 对照核验：
+  \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item 小球甲：$v_{10} = 8\text{ m/s} \to \vcom = 6\text{ m/s} \to v_1 = 4\text{ m/s}$，满足 $8 + 4 = 12 = 2\vcom$；
+    \item 小球乙：$v_{20} = 0\text{ m/s} \to \vcom = 6\text{ m/s} \to v_2 = 12\text{ m/s}$，满足 $0 + 12 = 12 = 2\vcom$。
+  \end{itemize}
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{3 解析}
+压缩阶段，甲球速度变化 $\Delta v_{1,\text{压}} = 6 - 8 = -2\text{ m/s}$，恢复阶段又变化 $\Delta v_{1,\text{恢}} = 4 - 6 = -2\text{ m/s}$；乙球压缩阶段变化 $+6\text{ m/s}$，恢复阶段又变化 $+6\text{ m/s}$。两个阶段速度改变量完全相等，故初末速度在数轴上关于 $\vcom$ 严格对称：
+\[
+  v_{\text{末}} = 2\vcom - v_{\text{初}}.
+\]
+
+\begin{ahabox}{第一关【顿悟时刻】}
+完全非弹性碰撞只走了一半路程（停在 $\vcom$），而完全弹性碰撞则是把 $\vcom$ 当作“对称跳板”，对称地跳到另一侧！在质心参考系中看，这其实就是两球以各自相对质心的速度原速率反弹：$u'_i = -u_i \iff v'_i - \vcom = -(v_{i0} - \vcom) \iff v'_i = 2\vcom - v_{i0}$。
+\end{ahabox}
+
+% --------------------------------------------------------------------
+\subsection*{第二关解析：一般质量与追迎通杀}
+
+\qtag{4 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 由动量守恒移项：$m_1(v_{10} - v_1) = m_2(v_2 - v_{20})$；\\
+  由动能守恒移项并分解：$m_1(v_{10} - v_1)(v_{10} + v_1) = m_2(v_2 - v_{20})(v_2 + v_{20})$。\\
+  因发生实际碰撞（$v_1 \neq v_{10}$），两式相除得：
+  \[
+    v_{10} + v_1 = v_{20} + v_2 \iff v_{10} - v_{20} = v_2 - v_1.
+  \]
+  \item 将 $v_2 = v_1 + v_{10} - v_{20}$ 代入 $m_1 v_1 + m_2 v_2 = (m_1 + m_2)\vcom$：
+  \[
+    (m_1 + m_2)v_1 + m_2(v_{10} - v_{20}) = (m_1 + m_2)\vcom.
+  \]
+  两侧同加 $(m_1 + m_2)v_{10}$ 并整理：
+  \[
+    (m_1 + m_2)(v_1 + v_{10}) = (m_1 + m_2)\vcom + m_1 v_{10} + m_2 v_{20} = 2(m_1 + m_2)\vcom.
+  \]
+  两边同除以 $m_1 + m_2$，立得 $v_1 = 2\vcom - v_{10}$。同理可得 $v_2 = 2\vcom - v_{20}$。证毕！
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{5 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item \textbf{等质量（$m_1 = m_2$）}：$\vcom = \frac{v_{10} + v_{20}}{2}$，故 $v_1 = 2\vcom - v_{10} = v_{20}$，$v_2 = 2\vcom - v_{20} = v_{10}$（\textbf{速度完全交换}）；
+  \item \textbf{极重撞极轻（$m_1 \gg m_2, v_{20}=0$）}：$\vcom = \frac{m_1}{m_1 + m_2}v_{10} \approx v_{10}$，故 $v_1 \approx 2v_{10} - v_{10} = v_{10}$（重球几乎不变速），$v_2 \approx 2v_{10} - 0 = 2v_{10}$（轻球以近两倍速飞出）；
+  \item \textbf{极轻撞极重（$m_1 \ll m_2, v_{20}=0$）}：$\vcom \approx 0$，故 $v_1 \approx 0 - v_{10} = -v_{10}$（轻球原速反弹），$v_2 \approx 0$（重球几乎不动）。
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{6 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 取向右为正方向：$v_{10} = +4\text{ m/s}$，$v_{20} = -6\text{ m/s}$。
+  \[
+    \vcom = \frac{2\times 4 + 3\times(-6)}{2 + 3} = \frac{8 - 18}{5} = -2\text{ m/s}.
+  \]
+  \item 一秒反演：
+  \[
+    v_1 = 2\vcom - v_{10} = 2(-2) - 4 = -8\text{ m/s}\;(\text{向左}),
+  \]
+  \[
+    v_2 = 2\vcom - v_{20} = 2(-2) - (-6) = +2\text{ m/s}\;(\text{向右}).
+  \]
+  两滑块碰后均反向弹回！
+  \item 核验：碰前动量 $2\times 4 + 3\times(-6) = -10\text{ kg}\cdot\text{m/s}$，碰后 $2\times(-8) + 3\times 2 = -10\text{ kg}\cdot\text{m/s}$；碰前动能 $\frac{1}{2}\times 2\times 16 + \frac{1}{2}\times 3\times 36 = 16 + 54 = 70\text{ J}$，碰后 $\frac{1}{2}\times 2\times 64 + \frac{1}{2}\times 3\times 4 = 64 + 6 = 70\text{ J}$，丝毫不差！
+\end{enumerate}
+
+% --------------------------------------------------------------------
+\subsection*{第三关解析：弹簧与光滑圆弧模型统一}
+
+\qtag{7 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 弹簧压缩最短时两滑块共速：
+  \[
+    \vcom = \frac{m_1 v_0}{m_1 + m_2} = \frac{2\times 6}{2 + 4} = 2\text{ m/s}.
+  \]
+  最大弹性势能等于系统动能损失：
+  \[
+    E_{p\max} = \frac{1}{2}m_1 v_0^2 - \frac{1}{2}(m_1 + m_2)\vcom^2 = \frac{1}{2}\times 2\times 36 - \frac{1}{2}\times 6\times 4 = 36 - 12 = 24\text{ J}.
+  \]
+  \item 弹簧恢复原长分离时，弹性势能归零，系统总动量与总动能均与初始态完全相等，因此末速完全等同于一维弹性碰撞：
+  \[
+    v_A = 2\vcom - v_0 = 2\times 2 - 6 = -2\text{ m/s}\;(\text{向左反弹}), \qquad v_B = 2\vcom - 0 = 4\text{ m/s}\;(\text{向右}).
+  \]
+\end{enumerate}
+
+\vspace{4pt}
+\qtag{8 解析}
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=3pt]
+  \item 小球升至最高点时与圆弧槽具有相同的水平速度：
+  \[
+    \vcom = \frac{m v_0}{m + M} = \frac{1\times 4}{1 + 3} = 1\text{ m/s}.
+  \]
+  由机械能守恒：$m g h_{\max} = \frac{1}{2}m v_0^2 - \frac{1}{2}(m + M)\vcom^2 = 8 - 2 = 6\text{ J}$，解得 $h_{\max} = \frac{6}{1\times 10} = 0.6\text{ m}$。
+  \item 整个过程系统水平方向不受外力，故\textbf{水平方向动量守恒}；所有接触面光滑，仅重力做功，故\textbf{系统机械能守恒}。
+  \item 小球滑回水平面脱离瞬间，重力势能归零，水平动量与总动能均与初态一致，完全等价于一维弹性碰撞：
+  \[
+    v_m = 2\vcom - v_0 = 2\times 1 - 4 = -2\text{ m/s}\;(\text{向左弹回}), \qquad v_M = 2\vcom - 0 = 2\text{ m/s}\;(\text{向右}).
+  \]
+\end{enumerate}
+
+\begin{ahabox}{第三关【顿悟时刻】}
+物理题的“题海”往往只是同一个骨架换了不同的外套。弹簧压缩最短 = 圆弧最高点 = 共速 $\vcom$；弹簧原长分离 = 圆弧底端分离 = 弹性碰撞 $2\vcom - v_{\text{初}}$。以后遇到这类综合大题，3 秒就能看穿终态速度！
+\end{ahabox}
+
+% --------------------------------------------------------------------
+\subsection*{第四关解析：广东高考大题满分落地}
+
+\qtag{9 解析}
+广东新高考物理阅卷细则严格按照\textbf{“原始物理规律方程分步给分”}：弹性碰撞的两个核心得分点分别是\textbf{动量守恒原始式}（通常 2 分）和\textbf{机械能守恒原始式}（通常 2 分），最后解出的数值结果仅占 2 分。该同学跳过原始方程直接用二级结论“质心对称反演”，虽然算对了结果，却把 4 分的规律过程分白白丢掉了！
+
+\vspace{4pt}
+\qtag{10 解析}
+
+\begin{exambox}{草稿纸 3 秒锁死 vs 答题卡满分标准写法对照}
+\textbf{【一、草稿纸 3 秒锁死区（绝对不写上答题卡）】}
+\[
+  \vcom = \frac{1\times 10 + 4\times 0}{1 + 4} = 2\text{ m/s} \implies v_A = 2\times 2 - 10 = -6\text{ m/s},\quad v_B = 2\times 2 - 0 = 4\text{ m/s}.
+\]
+
+\vspace{4pt}
+\noindent\textbf{【二、答题卡标准满分书写区（一步不丢分）】}
+
+\textbf{解}：取水平向右为正方向。
+
+(1) 滑块 A 与滑块 B 发生一维弹性正碰，系统动量守恒且机械能守恒，有：
+\begin{align*}
+  m_A v_0 &= m_A v_A + m_B v_B, \\
+  \frac{1}{2}m_A v_0^2 &= \frac{1}{2}m_A v_A^2 + \frac{1}{2}m_B v_B^2.
+\end{align*}
+代入数据 $m_A = 1\text{ kg},\; m_B = 4\text{ kg},\; v_0 = 10\text{ m/s}$，解得：
+\[
+  v_A = -6\text{ m/s}\;(\text{负号表示方向水平向左}), \qquad v_B = 4\text{ m/s}\;(\text{方向水平向右}).
+\]
+
+(2) 碰后滑块 B 滑过粗糙水平面的过程中，由动能定理得：
+\[
+  -\mu m_B g L = \frac{1}{2}m_B {v_B'}^2 - \frac{1}{2}m_B v_B^2.
+\]
+代入 $\mu = 0.2,\; g = 10\text{ m/s}^2,\; L = 2\text{ m},\; v_B = 4\text{ m/s}$，解得：
+\[
+  v_B' = \sqrt{v_B^2 - 2\mu g L} = \sqrt{16 - 8} = 2\sqrt{2}\text{ m/s}.
+\]
+\end{exambox}
+
+\end{document}

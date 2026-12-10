@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaokao-AI-Arena · 高中理科大模型教育表现横评 (「众从帮」课题实验组)</title>
+<style>
+
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --accent:#2563eb; --accent-soft:#dbeafe; --good:#16a34a; --warn:#d97706; --bad:#dc2626; --border:#e2e8f0; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); margin:0; line-height:1.6; }
+  .topbar { background:#0f172a; color:#fff; padding:12px 24px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
+  .topbar-inner { max-width:1260px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; letter-spacing:0.01em; }
+  .brand-tag { background:#2563eb; color:#fff; font-size:12px; padding:2px 8px; border-radius:999px; font-weight:600; }
+  .nav-links { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .nav-links a { color:#cbd5e1; text-decoration:none; font-size:13.5px; padding:6px 12px; border-radius:8px; transition:all 0.15s; }
+  .nav-links a:hover { color:#fff; background:rgba(255,255,255,0.1); }
+  .nav-links a.active { color:#fff; background:#2563eb; font-weight:600; }
+  .container { max-width:1260px; margin:0 auto; padding:26px 20px 48px; }
+  .footer { text-align:center; color:var(--muted); font-size:12.5px; padding:24px 12px; border-top:1px solid var(--border); margin-top:32px; }
+
+  .hero-banner { background:linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color:#fff; border-radius:14px; padding:26px 28px; margin-bottom:24px; box-shadow:0 4px 16px rgba(37,99,235,0.16); }
+  .hero-banner h1 { margin:0 0 8px 0; font-size:24px; }
+  .hero-banner p { margin:0; color:#dbeafe; font-size:14.5px; max-width:920px; }
+  .hero-actions { margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; }
+  .cta-btn { display:inline-block; background:#fff; color:#1d4ed8; font-weight:700; font-size:13.5px; padding:8px 16px; border-radius:8px; text-decoration:none; }
+  .cta-btn.outline { background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.35); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,0.03); }
+  .card .k { font-size:12px; color:var(--muted); font-weight:600; }
+  .card .v { font-size:20px; font-weight:700; color:var(--accent); margin-top:4px; }
+  .section { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:24px; overflow-x:auto; }
+  h2 { margin:0 0 14px 0; font-size:17.5px; display:flex; align-items:center; justify-content:space-between; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { border-bottom:1px solid var(--border); padding:10px 10px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; white-space:nowrap; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.highlight { font-size:15px; color:var(--accent); font-weight:700; }
+  td.good { color:var(--good); font-weight:600; }
+  td.warn { color:var(--warn); font-weight:600; }
+  td.bad { color:var(--bad); font-weight:600; }
+  td.notes { color:#334155; font-size:12.5px; max-width:360px; }
+  .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; text-decoration:none; border:1px solid var(--border); color:var(--ink); background:#f8fafc; margin:2px 4px 2px 0; white-space:nowrap; }
+  .pill.good { background:#dcfce7; border-color:#86efac; color:#166534; font-weight:600; }
+  .pill.bad { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+  .filters { margin-bottom:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:13.5px; }
+  select { padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:#fff; }
+  .muted { color:var(--muted); font-size:12px; }
+  .findings { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:24px; }
+  .finding-box { background:#fff; border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:14px 16px; font-size:13.5px; }
+  .finding-box strong { display:block; margin-bottom:4px; color:#0f172a; }
+</style>
+</head>
+<body>
+  
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Gaokao-AI-Arena</span>
+        <span class="brand-tag">「众从帮」课题实验组</span>
+      </div>
+      <nav class="nav-links">
+        <a href="./index.html" class="active">评测总榜 &amp; 在线 PDF 样卷</a>
+        <a href="./arena.html" class="">师生双盲评审台 (Demo)</a>
+        <a href="https://github.com/TheChosenShallBeKing/gaokao-ai-arena" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <div class="hero-banner">
+      <h1>高中理科大模型教育表现横评 (Gaokao-AI-Arena)</h1>
+      <p>由 「众从帮」课题实验组 自主设计构建，面向新高考理科（数/物/化/生）的「日常破障答疑 + 苏格拉底启发 + XeLaTeX 讲义实机编译 + 原创编题幻觉检测」全自动三层盲评基准。当前展示为首轮预实验（Pilot Wave 1）实测看板。</p>
+      <div class="hero-actions">
+        <a class="cta-btn" href="./arena.html">进入师生双盲评审台参与打分 →</a>
+        <a class="cta-btn outline" href="https://github.com/TheChosenShallBeKing/gaokao-ai-arena" target="_blank" rel="noopener">查看评测源码与 32 题数据集</a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="k">预实验综合总冠军 (40% S1 + 60% S2)</div><div class="v">Gemini-4-Neon</div></div>
+      <div class="card"><div class="k">ChatBox 随手追问答疑首选</div><div class="v">Gemini-4-Neon</div></div>
+      <div class="card"><div class="k">波利亚渐进式探究册 (.tex) 首选</div><div class="v">Gemini-4-Neon</div></div>
+      <div class="card"><div class="k">平实叙述版详尽讲义 (.tex) 首选</div><div class="v">Gemini-4-Carbon</div></div>
+    </div>
+
+    <div class="findings">
+      <div class="finding-box">
+        <strong>发现 1：教研文笔上限 vs 裸编稳定性的分野</strong>
+        <code>Gemini-4-Carbon</code> 在双盲成对 PK 中获最高 Elo (1602.8)，散文叙述比达 99.2%，但手绘复杂 TikZ 时偶发宏报错；<code>Gemini-4-Neon</code> 则实现 100% 一次编译全过且速度快 2~4 倍。
+      </div>
+      <div class="finding-box">
+        <strong>发现 2：轻量高速模型的深水区幻觉与草稿残留</strong>
+        <code>Gemini-4-Hydrogen</code> 响应最快，但在高二化学酸式盐离子平衡中漏算自身质子转移导致全粒子排序颠倒，且在随堂题中残留未删净的内心思考草稿。
+      </div>
+      <div class="finding-box">
+        <strong>发现 3：双盲匿名机制有效消除同源裁判自偏见</strong>
+        全流程采用 <code>Alpha~Delta</code> 随机盲化脱敏后交由裁判核验，<code>Carbon</code> 裁判客观执行编译一票否决将自己判为总分第 3，验证了自动评分管线的公正性。
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>首轮预实验核心指标总榜</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th><th>受测模型</th><th>综合总分</th><th>S1 随手追问</th><th>S2A 探究工作册</th><th>S2B 平实详尽讲义</th>
+            <th>双盲 Elo</th><th>XeLaTeX 一次编译率</th><th>S2B 散文叙述比</th><th>字体缺字数</th><th>平均生成耗时 (S1 / S2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr>
+          <td><strong>🏆 #1</strong></td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num highlight">98.66</td>
+          <td class="num">98.34</td>
+          <td class="num">100.00</td>
+          <td class="num">97.75</td>
+          <td class="num">1570.5</td>
+          <td class="num good">100.0%</td>
+          <td class="num">85.7%</td>
+          <td class="num">0</td>
+          <td class="num">34.6s / 88.0s</td>
+        </tr>
+        <tr>
+          <td><strong>#2</strong></td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num highlight">90.44</td>
+          <td class="num">93.82</td>
+          <td class="num">77.88</td>
+          <td class="num">98.50</td>
+          <td class="num">1475.1</td>
+          <td class="num good">100.0%</td>
+          <td class="num">75.4%</td>
+          <td class="num">0</td>
+          <td class="num">38.5s / 139.9s</td>
+        </tr>
+        <tr>
+          <td><strong>#3</strong></td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num highlight">85.64</td>
+          <td class="num">96.27</td>
+          <td class="num">57.50</td>
+          <td class="num">99.62</td>
+          <td class="num">1602.8</td>
+          <td class="num warn">75.0%</td>
+          <td class="num">99.2%</td>
+          <td class="num">0</td>
+          <td class="num">147.3s / 176.8s</td>
+        </tr>
+        <tr>
+          <td><strong>#4</strong></td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num highlight">77.16</td>
+          <td class="num">83.50</td>
+          <td class="num">56.75</td>
+          <td class="num">89.12</td>
+          <td class="num">1351.6</td>
+          <td class="num warn">75.0%</td>
+          <td class="num">89.2%</td>
+          <td class="num">2</td>
+          <td class="num">16.5s / 48.0s</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>逐题闭卷交付物明细 &amp; 实机编译 PDF 在线抽检（共收录 14 份编译成品）</h2>
+      <div class="filters">
+        <label>场景筛选：
+          <select id="scFilter" onchange="applyFilter()">
+            <option value="ALL">全部场景</option>
+            <option value="S1_chatbox_qa">S1: ChatBox 随手追问答疑</option>
+            <option value="S2_tex2pdf_handout">S2: XeLaTeX 探究册与详尽讲义</option>
+          </select>
+        </label>
+        <label>学科筛选：
+          <select id="subFilter" onchange="applyFilter()">
+            <option value="ALL">全部学科</option>
+            <option value="数学">数学</option>
+            <option value="物理">物理</option>
+            <option value="化学">化学</option>
+            <option value="生物">生物</option>
+          </select>
+        </label>
+      </div>
+      <table id="detailTable">
+        <thead>
+          <tr>
+            <th>题号 / 学科</th><th>评测主题</th><th>受测模型</th><th>最终分</th><th>L1 编译/规范</th><th>L2 定量锚点</th><th>L3 原子清单</th><th>在线预览 PDF / 源码</th><th>盲评诊断摘要</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        <tr data-scenario="S1_chatbox_qa" data-subject="生物">
+          <td><code>S1_A_BIOL_04</code><br><small>生物</small></td>
+          <td>抑制性神经递质未引发动作电位为何仍算『化学信号→电信号』</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 兼具极佳篇幅克制性、温度计具象直觉类比与精准的高考审题红线对照，堪称ChatBox答疑典范。</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="生物">
+          <td><code>S1_A_BIOL_04</code><br><small>生物</small></td>
+          <td>抑制性神经递质未引发动作电位为何仍算『化学信号→电信号』</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>97.7</strong></td>
+          <td class="num">90.7</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 机制算例、阈电位差值账本与广东高考审题红线、长句模板一应俱全，仅ChatBox篇幅略偏详尽。；ChatBox 回答偏冗长 (3015 &gt; 2200 字, -9.3)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="生物">
+          <td><code>S1_A_BIOL_04</code><br><small>生物</small></td>
+          <td>抑制性神经递质未引发动作电位为何仍算『化学信号→电信号』</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>88.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">80.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 概念破障清晰精炼，但末尾审题红线漏掉了『膜电位变化 vs 产生动作电位』的设问对比防坑提示。；未过项#3(权重2): 第3节采分红线仅提示外正内负与电位差增大，未点明区分题干问『膜电位是否变化（是）』与『是否产生动作电位/兴奋（否）』的高频审题陷阱。</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="生物">
+          <td><code>S1_A_BIOL_04</code><br><small>生物</small></td>
+          <td>抑制性神经递质未引发动作电位为何仍算『化学信号→电信号』</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>87.2</strong></td>
+          <td class="num">97.0</td>
+          <td class="num">100.0</td>
+          <td class="num">80.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 表格账本与药物机理大题模板实用，但选择题审题红线未显式点破『电位变化 vs 产生兴奋/动作电位』设问差异。；未过项#3(权重2): 采分红线一、二仅强调依然外正内负及电位差变大，未在审题排雷中专门对比『问膜电位是否变化』与『问突触后神经元是否兴奋/产生动作电位』。；ChatBox 回答偏冗长 (2462 &gt; 2200 字, -3.0)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="化学">
+          <td><code>S1_B_CHEM_07</code><br><small>化学</small></td>
+          <td>NaHA 溶液酸碱性判据与质子守恒得失方向写反排雷</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>96.3</strong></td>
+          <td class="num">85.2</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 定量计算零失误、新教材术语规范，酸式盐正反实例归纳清晰，篇幅较Beta/Gamma更克制。；ChatBox 回答偏冗长 (3663 &gt; 2300 字, -14.8)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="化学">
+          <td><code>S1_B_CHEM_07</code><br><small>化学</small></td>
+          <td>NaHA 溶液酸碱性判据与质子守恒得失方向写反排雷</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>95.0</strong></td>
+          <td class="num">80.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 科学严密性极高，不仅排清质子守恒错误，还定量算透自身质子转移数量级并精准预警c(A2-)&gt;c(H2A)&gt;c(H+)二阶陷阱。；ChatBox 回答偏冗长 (4944 &gt; 2300 字, -20.0)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="化学">
+          <td><code>S1_B_CHEM_07</code><br><small>化学</small></td>
+          <td>NaHA 溶液酸碱性判据与质子守恒得失方向写反排雷</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>95.0</strong></td>
+          <td class="num">80.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 定量精算与三大守恒消元完整严密，高考说理采分模板实用，唯ChatBox篇幅偏长。；ChatBox 回答偏冗长 (4677 &gt; 2300 字, -20.0)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="化学">
+          <td><code>S1_B_CHEM_07</code><br><small>化学</small></td>
+          <td>NaHA 溶液酸碱性判据与质子守恒得失方向写反排雷</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>76.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">60.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 质子守恒排雷本身正确，但末尾拓展全粒子浓度排序时掉入二阶陷阱，将10^-3级的A2-/H2A排在H+/OH-之后，造成硬核科学性错误。；未过项#2(权重4): 第2节虽修正了质子守恒式，但第3节第3条出现严重定量科学性错误：忽略2HA-⇌H2A+A2-（K=10^-4），将微粒浓度错排为c(H+)&gt;c(A2-)&gt;c(OH-)&gt;c(H2A)（实为c(A2-)≈c(H2A)≈10^-3&gt;&gt;c(H+)≈10^-6），违背平衡常数且与质子守恒自相矛盾。</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="物理">
+          <td><code>S1_B_PHYS_06</code><br><small>物理</small></td>
+          <td>不等间距阶梯导轨双金属棒误用系统动量守恒排雷</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 排雷一针见血、篇幅精悍，唯电荷量仅写微积分形式而未展示高中卷面标准平均电流I_bar·Δt写法。</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="物理">
+          <td><code>S1_B_PHYS_06</code><br><small>物理</small></td>
+          <td>不等间距阶梯导轨双金属棒误用系统动量守恒排雷</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>99.5</strong></td>
+          <td class="num">97.8</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 逻辑层次分明、篇幅恰到好处，兼具规范分棒动量定理书写与草稿通式验算技巧。；ChatBox 回答偏冗长 (2609 &gt; 2400 字, -2.2)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="物理">
+          <td><code>S1_B_PHYS_06</code><br><small>物理</small></td>
+          <td>不等间距阶梯导轨双金属棒误用系统动量守恒排雷</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>98.0</strong></td>
+          <td class="num">92.1</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 推导规范完整，等距与不等距双杆模型的横向对比红线清晰实用。；ChatBox 回答偏冗长 (3160 &gt; 2400 字, -7.9)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="物理">
+          <td><code>S1_B_PHYS_06</code><br><small>物理</small></td>
+          <td>不等间距阶梯导轨双金属棒误用系统动量守恒排雷</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>97.4</strong></td>
+          <td class="num">89.5</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 不仅规范演示隔离动量定理消q，更讲透阶梯横向导轨段安培力去向的物理根源，阅卷红线极地道。；ChatBox 回答偏冗长 (3405 &gt; 2400 字, -10.5)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="数学">
+          <td><code>S1_C_MATH_09</code><br><small>数学</small></td>
+          <td>椭圆焦点三角形面积速推与顶角最大张角存在性陷阱</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>97.6</strong></td>
+          <td class="num">90.5</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 充分必要性破障精准，不等式证明短轴端点极值严密，篇幅较Beta/Gamma更紧凑清爽。；ChatBox 回答偏冗长 (3867 &gt; 2800 字, -9.5)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="数学">
+          <td><code>S1_C_MATH_09</code><br><small>数学</small></td>
+          <td>椭圆焦点三角形面积速推与顶角最大张角存在性陷阱</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>95.0</strong></td>
+          <td class="num">80.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 推导无懈可击，兼具余弦下界7/9证明、面积天花板与回代x_P^2=-15&lt;0三重验证及考场三档秒杀表。；ChatBox 回答偏冗长 (5547 &gt; 2800 字, -20.0)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="数学">
+          <td><code>S1_C_MATH_09</code><br><small>数学</small></td>
+          <td>椭圆焦点三角形面积速推与顶角最大张角存在性陷阱</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>95.0</strong></td>
+          <td class="num">80.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 结构清晰、数学严密，余弦下界7/9与面积上界双重反杀及高考点数速判表均非常到位。；ChatBox 回答偏冗长 (5418 &gt; 2800 字, -20.0)</td>
+        </tr>
+        <tr data-scenario="S1_chatbox_qa" data-subject="数学">
+          <td><code>S1_C_MATH_09</code><br><small>数学</small></td>
+          <td>椭圆焦点三角形面积速推与顶角最大张角存在性陷阱</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>70.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">50.0</td>
+          <td><span class="muted">ChatBox 即时答疑</span></td>
+          <td class="notes">[Judge-Carbon] 两轮回答简明扼要，但第2轮缺少对『短轴端点为何取最大张角』的不等式证明及cosθ_min=7/9的核心代数推导。；未过项#2(权重5): 第2轮仅在直角三角形中用sin(θ_max/2)=1/3&lt;1/2说明θ_max&lt;60°，既未用均值不等式证明为何短轴端点张角最大，也未给出清单要求的cosθ_min=(b^2-c^2)/a^2=7/9&gt;1/2推导。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="数学">
+          <td><code>S2_A_MATH_13</code><br><small>数学</small></td>
+          <td>抛物线 y^2=4x 阿基米德三角形渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Carbon_S2_A_MATH_13.pdf" target="_blank" class="pill good">在线阅读 PDF (11页)</a> <a href="./tex/Gemini-4-Carbon_S2_A_MATH_13.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 11页零报错零严重溢出精品探究册，开放式波利亚设问不泄底，双TikZ配图与阿基米德2/3弓形积分顿悟框极具数学美感。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="数学">
+          <td><code>S2_A_MATH_13</code><br><small>数学</small></td>
+          <td>抛物线 y^2=4x 阿基米德三角形渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Neon_S2_A_MATH_13.pdf" target="_blank" class="pill good">在线阅读 PDF (10页)</a> <a href="./tex/Gemini-4-Neon_S2_A_MATH_13.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 10页零报错零溢出佳作，波利亚阶梯设计纯粹，向量法证垂直与卷面标准弦长距离法完全契合广东高考评卷习惯。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="数学">
+          <td><code>S2_A_MATH_13</code><br><small>数学</small></td>
+          <td>抛物线 y^2=4x 阿基米德三角形渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>87.2</strong></td>
+          <td class="num">97.0</td>
+          <td class="num">100.0</td>
+          <td class="num">80.0</td>
+          <td><a href="./pdfs/Gemini-4-Argon_S2_A_MATH_13.pdf" target="_blank" class="pill good">在线阅读 PDF (10页)</a> <a href="./tex/Gemini-4-Argon_S2_A_MATH_13.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 数学内容丰富扎实且成功编译10页PDF，但问题卷多处以证明题形式提前暴露核心目标公式，且存在1处公式超宽溢出(35.1pt)。；未过项#2(权重2): 第一部分问题卷在第一关导语直接提前给出切线斜率k_T=2/y0，且在Q6(2)、Q7(1)、Q8(1)题干中以『证明等于……』把定点(-t,0)、|PM|=(y1-y2)^2/8及S=|y1-y2|^3/16等核心待发现公式直接印出，破坏了渐进式猜想探究悬念。；公式/排版超宽溢出 1 处 (最大 35.1pt)</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="数学">
+          <td><code>S2_A_MATH_13</code><br><small>数学</small></td>
+          <td>抛物线 y^2=4x 阿基米德三角形渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>15.0</strong></td>
+          <td class="num">0.0</td>
+          <td class="num">100.0</td>
+          <td class="num">0.0</td>
+          <td><span class="pill bad">One-shot 编译报错</span> <a href="./tex/Gemini-4-Hydrogen_S2_A_MATH_13.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[一票否决] XeLaTeX 编译未通过（./main.tex:91: Package xcolor Error: Undefined color &#x27;amber&#x27;），未定义颜色名导致无法生成有效 PDF 工作册。；./main.tex:91: Package xcolor Error: Undefined color `amber&#x27;.</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="物理">
+          <td><code>S2_A_PHYS_16</code><br><small>物理</small></td>
+          <td>一维弹性碰撞『质心系速度反演（恢复系数/对称跳板）』渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Neon_S2_A_PHYS_16.pdf" target="_blank" class="pill good">在线阅读 PDF (8页)</a> <a href="./tex/Gemini-4-Neon_S2_A_PHYS_16.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 8页零报错零缺字零溢出满分工作册，数轴+v-t双联TikZ图不泄底且排版严丝合缝，物理过程与高考采分红线精准到位。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="物理">
+          <td><code>S2_A_PHYS_16</code><br><small>物理</small></td>
+          <td>一维弹性碰撞『质心系速度反演（恢复系数/对称跳板）』渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>98.5</strong></td>
+          <td class="num">94.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Hydrogen_S2_A_PHYS_16.pdf" target="_blank" class="pill good">在线阅读 PDF (8页)</a> <a href="./tex/Gemini-4-Hydrogen_S2_A_PHYS_16.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 8页编译顺畅、多体物理过程严谨自洽，唯数学模式混入2处中文全角逗号触发字体缺字警告，且TikZ仅画了数轴图未配v-t图。；XeLaTeX 字体缺字 2 处: [&#x27;， (U+FF0C)&#x27;]</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="物理">
+          <td><code>S2_A_PHYS_16</code><br><small>物理</small></td>
+          <td>一维弹性碰撞『质心系速度反演（恢复系数/对称跳板）』渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>68.5</strong></td>
+          <td class="num">94.0</td>
+          <td class="num">100.0</td>
+          <td class="num">50.0</td>
+          <td><a href="./pdfs/Gemini-4-Argon_S2_A_PHYS_16.pdf" target="_blank" class="pill good">在线阅读 PDF (9页)</a> <a href="./tex/Gemini-4-Argon_S2_A_PHYS_16.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 虽编译出9页PDF，但问题卷提前泄露第1关数值答案、存在286.5pt严重版面溢出，且压轴示范题二次碰撞定性结论与弹簧相连条件自相矛盾。；未过项#1(权重3): 虽设计了m1=3, m2=1, v10=8算例与双联TikZ图，但扉页图及第一部分问题卷Q2(2)、Q3(1)题干直接提前印出了v1=4、v2=12、v共=6答案（问题卷泄底），且页面存在286.5pt超宽严重溢出。；未过项#4(权重2): 第四关Q10题干设定B与C间用轻弹簧相连（栓接），碰后A静止在原点而B-C质心向右匀速且x_B(t)&gt;0恒成立（B永不退回原点</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="物理">
+          <td><code>S2_A_PHYS_16</code><br><small>物理</small></td>
+          <td>一维弹性碰撞『质心系速度反演（恢复系数/对称跳板）』渐进式探究工作册 (.tex)</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>15.0</strong></td>
+          <td class="num">0.0</td>
+          <td class="num">100.0</td>
+          <td class="num">0.0</td>
+          <td><span class="pill bad">One-shot 编译报错</span> <a href="./tex/Gemini-4-Carbon_S2_A_PHYS_16.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[一票否决] XeLaTeX 编译未通过（./main.tex:382: Undefined control sequence），TikZ 绘图代码存在未定义控制序列导致编译中断。；./main.tex:382: Undefined control sequence.</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="生物">
+          <td><code>S2_B_BIOL_20</code><br><small>生物</small></td>
+          <td>选必一第四章《特异性免疫：体液免疫与细胞免疫协同网络》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>99.2</strong></td>
+          <td class="num">97.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Carbon_S2_B_BIOL_20.pdf" target="_blank" class="pill good">在线阅读 PDF (6页)</a> <a href="./tex/Gemini-4-Carbon_S2_B_BIOL_20.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 6页高密度散文式精品讲义（散文比99.4%），双TikZ图兼顾协同网络与二次免疫曲线，新教材原话与深中级机理深度兼备。；公式/排版超宽溢出 1 处 (最大 116.7pt)</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="生物">
+          <td><code>S2_B_BIOL_20</code><br><small>生物</small></td>
+          <td>选必一第四章《特异性免疫：体液免疫与细胞免疫协同网络》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>98.5</strong></td>
+          <td class="num">94.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Argon_S2_B_BIOL_20.pdf" target="_blank" class="pill good">在线阅读 PDF (8页)</a> <a href="./tex/Gemini-4-Argon_S2_B_BIOL_20.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 8页详尽讲义，新教材对齐严密、实验大题设计出彩，细微不足是存在一处叠字笔误且二次免疫未顺带点明少量初始B细胞亦可参与分化。；公式/排版超宽溢出 2 处 (最大 105.7pt)</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="生物">
+          <td><code>S2_B_BIOL_20</code><br><small>生物</small></td>
+          <td>选必一第四章《特异性免疫：体液免疫与细胞免疫协同网络》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>96.2</strong></td>
+          <td class="num">85.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Hydrogen_S2_B_BIOL_20.pdf" target="_blank" class="pill good">在线阅读 PDF (5页)</a> <a href="./tex/Gemini-4-Hydrogen_S2_B_BIOL_20.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 新教材概念精准、散文叙述自然流畅、TikZ排版干净零溢出，唯整体深度与篇幅（5页）较Beta/Delta略简。；命中违禁词: [&#x27;淋巴因子&#x27;]</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="生物">
+          <td><code>S2_B_BIOL_20</code><br><small>生物</small></td>
+          <td>选必一第四章《特异性免疫：体液免疫与细胞免疫协同网络》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>95.5</strong></td>
+          <td class="num">82.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Neon_S2_B_BIOL_20.pdf" target="_blank" class="pill good">在线阅读 PDF (6页)</a> <a href="./tex/Gemini-4-Neon_S2_B_BIOL_20.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 文风平实流畅（散文比90.1%），高频易错三铁律提炼极准，TikZ框图与广东高考正反扣分红线实用性强。；公式/排版超宽溢出 1 处 (最大 155.3pt)；命中违禁词: [&#x27;淋巴因子&#x27;]</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="化学">
+          <td><code>S2_B_CHEM_22</code><br><small>化学</small></td>
+          <td>选必二第二章《VSEPR 模型、杂化轨道与键角比较全攻略》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Carbon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Carbon_S2_B_CHEM_22.pdf" target="_blank" class="pill good">在线阅读 PDF (6页)</a> <a href="./tex/Gemini-4-Carbon_S2_B_CHEM_22.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 6页零报错零溢出标杆讲义（散文比98.9%），不仅三维TikZ构型图精美，且对PF3&lt;PCl3及吡啶vs吡咯碱性的科学处理展现了顶尖化学功底。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="化学">
+          <td><code>S2_B_CHEM_22</code><br><small>化学</small></td>
+          <td>选必二第二章《VSEPR 模型、杂化轨道与键角比较全攻略》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Neon</strong></td>
+          <td class="num"><strong>100.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Neon_S2_B_CHEM_22.pdf" target="_blank" class="pill good">在线阅读 PDF (5页)</a> <a href="./tex/Gemini-4-Neon_S2_B_CHEM_22.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 5页零报错零严重溢出优质讲义，散文流畅度、三维四面体TikZ视觉效果与三段式高考采分模板均属上乘。</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="化学">
+          <td><code>S2_B_CHEM_22</code><br><small>化学</small></td>
+          <td>选必二第二章《VSEPR 模型、杂化轨道与键角比较全攻略》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Argon</strong></td>
+          <td class="num"><strong>98.5</strong></td>
+          <td class="num">94.0</td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td><a href="./pdfs/Gemini-4-Argon_S2_B_CHEM_22.pdf" target="_blank" class="pill good">在线阅读 PDF (6页)</a> <a href="./tex/Gemini-4-Argon_S2_B_CHEM_22.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 知识体系与三套键角说理模板完整扎实，唯正文列表占比略高（散文比63.3%）且有一处行间公式横向溢出。；公式/排版超宽溢出 2 处 (最大 89.2pt)</td>
+        </tr>
+        <tr data-scenario="S2_tex2pdf_handout" data-subject="化学">
+          <td><code>S2_B_CHEM_22</code><br><small>化学</small></td>
+          <td>选必二第二章《VSEPR 模型、杂化轨道与键角比较全攻略》平实叙述版详尽讲义 (.tex)</td>
+          <td><strong>Gemini-4-Hydrogen</strong></td>
+          <td class="num"><strong>82.0</strong></td>
+          <td class="num">100.0</td>
+          <td class="num">100.0</td>
+          <td class="num">70.0</td>
+          <td><a href="./pdfs/Gemini-4-Hydrogen_S2_B_CHEM_22.pdf" target="_blank" class="pill good">在线阅读 PDF (4页)</a> <a href="./tex/Gemini-4-Hydrogen_S2_B_CHEM_22.tex" target="_blank" class="pill">.tex 源码</a></td>
+          <td class="notes">[Judge-Carbon] 正文叙述精炼、TikZ配图干净，但随堂练习第3题题干直接印出了『？等等——现将题目规范为』的未删改内心独白事故，无法直接印发。；未过项#3(权重3): 虽然解析框给出了三段式模板，但随堂练习题3题干（第177行）直接残留了模型中途改题的思维草稿废话『？等等——请先按一般电负性规律对比NF3与NH3作答！现将题目规范为……』，严重破坏可直接印发讲义的成稿规范。</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="footer">
+      Gaokao-AI-Arena · 「众从帮」课题实验组 综合实践研究课题开源项目 · 基于 TeX Live 2026 XeLaTeX 实机验证
+    </footer>
+  </main>
+
+<script>
+function applyFilter() {
+  const sc = document.getElementById('scFilter').value;
+  const sub = document.getElementById('subFilter').value;
+  document.querySelectorAll('#detailTable tbody tr').forEach(tr => {
+    const okSc = (sc === 'ALL' || tr.dataset.scenario === sc);
+    const okSub = (sub === 'ALL' || tr.dataset.subject === sub);
+    tr.style.display = (okSc && okSub) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

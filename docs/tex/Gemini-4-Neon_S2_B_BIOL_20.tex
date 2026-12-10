@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[a4paper, left=2.2cm, right=2.2cm, top=2.4cm, bottom=2.4cm, headheight=15pt]{geometry}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, tabularx, array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable, skins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{deepblue}{RGB}{22, 66, 115}
+\definecolor{softblue}{RGB}{236, 243, 252}
+\definecolor{forest}{RGB}{26, 105, 66}
+\definecolor{softgreen}{RGB}{235, 248, 240}
+\definecolor{crimson}{RGB}{158, 27, 50}
+\definecolor{softred}{RGB}{253, 238, 240}
+\definecolor{warmamber}{RGB}{178, 92, 8}
+\definecolor{softamber}{RGB}{254, 247, 232}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}深中高二生物详尽讲义（2019人教版选必一）}
+\fancyhead[R]{\small\color{gray}第4章第2节 特异性免疫协同网络}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{redlinebox}[1]{
+  enhanced, breakable,
+  colback=softred, colframe=crimson,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{tipbox}[1]{
+  enhanced, breakable,
+  colback=softblue, colframe=deepblue,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{scorebox}[1]{
+  enhanced, breakable,
+  colback=softgreen, colframe=forest,
+  fonttitle=\bfseries\color{white},
+  title={#1},
+  boxrule=0.8pt, arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{deepblue} 特异性免疫：体液免疫、细胞免疫协同网络与二次免疫}\\[6pt]
+  {\large\bfseries 广东高二生物（2019人教版选择性必修一 第4章第2节）详尽讲义}\\[6pt]
+  {\small\color{gray} 平实叙述与配图完整版 \quad|\quad 严格对齐新教材表述与广东新高考采分细则}
+\end{center}
+
+\vspace{4pt}
+
+% ====================================================================
+\section{\color{deepblue} 从“身份识别”谈起：免疫系统为何能精准锁定入侵者}
+% ====================================================================
+
+当病原体突破皮肤、黏膜组成的第一道防线，又躲过体液中杀菌物质与吞噬细胞组成的第二道防线后，人体便会启动高度精准的第三道防线——\textbf{特异性免疫}。要理解特异性免疫如何运转，必须先弄清一个前提：免疫细胞既没有眼睛，也没有耳朵，它凭什么分辨“自己人”和“入侵者”？
+
+答案写在细胞膜表面。人体所有正常细胞的细胞膜上，都带有一组独特的蛋白质作为“分子标签”，它们就像每个细胞随身携带的身份证；免疫细胞表面则装备了能够读取这些标签的\textbf{特异性受体}。正常情况下，免疫细胞识别到“自己人”的分子标签便相安无事；一旦病原体（如细菌、病毒）侵入，其表面携带的外来\textbf{抗原}（通常是蛋白质或多糖等大分子物质）就会与免疫细胞表面的受体发生特异性结合，从而拉响第三道防线的警报。
+
+在警报拉响后的信息传递环节，有一类细胞扮演着“前线侦察兵与情报员”的关键角色，这就是 2019 年人教版新教材明确定义的\textbf{抗原呈递细胞（APC）}。需要特别留意的是，教材列举的抗原呈递细胞共有三类：\textbf{B 细胞、树突状细胞和巨噬细胞}。它们的共同本领是能够摄取和加工处理抗原，并且可以将抗原信息暴露在细胞表面，以便呈递给其他免疫细胞。不过三者也有分工侧重：树突状细胞分布于皮肤、消化道、呼吸道等很多上皮组织及淋巴器官内，成熟时具有分支，具有强大的吞噬、呈递抗原功能；巨噬细胞几乎分布于机体的各种组织中，既能吞噬消化病原体，也能加工处理并呈递抗原；而 B 细胞本身既能特异性识别抗原，又能充当抗原呈递细胞，是体液免疫的核心主角。
+
+% ====================================================================
+\section{\color{deepblue} 体液免疫：清理“细胞外战场”的精准导弹网}
+% ====================================================================
+
+当病原体主要游离在血浆、组织液等细胞外液（体液）中时，机体主要依靠 B 细胞增殖分化产生的\textbf{抗体}来“作战”，这一过程称为\textbf{体液免疫}。在广东新高考中，体液免疫的考查精度已经细化到每一个信号分子的来源与去向，以下整条因果链必须一字不差地刻在脑海里。
+
+故事从病原体进入内环境开始。一方面，一些病原体可以直接与静止状态的 B 细胞接触，病原体表面的抗原与 B 细胞表面的受体结合，这就为激活 B 细胞提供了\textbf{第一个信号}。另一方面，树突状细胞、巨噬细胞等抗原呈递细胞摄取、加工处理病原体后，将抗原信息呈递在细胞表面，并传递给\textbf{辅助性 T 细胞}。辅助性 T 细胞表面的特定分子随即发生变化，并与上述已经接触过抗原的 B 细胞直接结合——这是激活 B 细胞的\textbf{第二个信号}。
+
+仅有这两个直接接触的信号还不够，B 细胞要想大规模扩军备战，还需要“冲锋号”的催化：被激活的辅助性 T 细胞开始分裂、分化，并分泌大量的\textbf{细胞因子}。在“双信号激活”与“细胞因子促进”的共同作用下，B 细胞迅速开始分裂、分化，大部分分化为专门生产武器的\textbf{浆细胞}，小部分分化为留守警戒的\textbf{记忆 B 细胞}。
+
+随后，浆细胞合成并分泌大量针对该抗原的\textbf{抗体}（化学本质为免疫球蛋白，通过胞吐方式释放到体液中）。抗体随体液在全身循环，与游离的病原体发生特异性结合，从而\textbf{抑制病原体的增殖或对人体细胞的黏附}，有时还会形成沉淀或细胞集团。这里有一个极易失分的细节：抗体本身并不具有“消化酶”功能，它不能直接把病原体溶解吃掉；最终把“抗原--抗体复合物”彻底清除的，是随后赶到的\textbf{其他免疫细胞（如巨噬细胞）的吞噬消化}。
+
+\begin{redlinebox}{2019人教版新教材绝对红线（老教材说法直接判错！）}
+\textbf{红线 1（B 细胞活化的两个信号）}：新教材彻底废除了老教材中模糊的“T 细胞把抗原呈递给 B 细胞”的表述！广东高考标准答案必须写清：
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{第一个信号}：病原体和 B 细胞直接接触；
+  \item \textbf{第二个信号}：辅助性 T 细胞表面的特定分子发生变化并与 B 细胞结合；
+  \item \textbf{促进作用}：辅助性 T 细胞分泌的\textbf{细胞因子}促进 B 细胞的分裂、分化过程。
+\end{itemize}
+\textbf{红线 2（名称更新）}：新教材将原“淋巴因子”统一改称为\textbf{细胞因子}，将原“效应 T 细胞”统一改称为\textbf{细胞毒性 T 细胞}，将 T 细胞明确区分为\textbf{辅助性 T 细胞}与\textbf{细胞毒性 T 细胞}。答卷中切勿混用旧称！
+\end{redlinebox}
+
+% ====================================================================
+\section{\color{deepblue} 细胞免疫与双线协同：攻破“细胞内堡垒”}
+% ====================================================================
+
+抗体虽然威力巨大，但它属于大分子蛋白质，无法穿过宿主细胞的细胞膜。如果病毒、结核分枝杆菌或某些寄生虫钻进了人体细胞内部（被感染的细胞称为\textbf{靶细胞}），单靠体液免疫的抗体就束手无策了。此时，机体必须启动\textbf{细胞免疫}，由\textbf{细胞毒性 T 细胞}亲自出马，先“爆破堡垒”，再把躲在里面的病原体逼出来。
+
+细胞免疫的启动同样严密有序。当靶细胞膜表面的某些分子发生变化后，\textbf{细胞毒性 T 细胞}能够直接识别这些变化的信号并与之结合。与此同时，在抗原呈递细胞刺激下活化起来的\textbf{辅助性 T 细胞}，会分泌\textbf{细胞因子}来加速细胞毒性 T 细胞的分裂并分化。分化后的产物兵分两路：一部分形成\textbf{新的细胞毒性 T 细胞}，另一部分形成\textbf{记忆 T 细胞}。
+
+新形成的细胞毒性 T 细胞进入体液循环，一旦遇到被同样病原体感染的靶细胞，就会迅速识别、密切接触，并诱导靶细胞裂解死亡。这里务必牢记一个高频考点：靶细胞的裂解死亡属于受基因精密调控的\textbf{细胞凋亡}，而不是病理性的细胞坏死！更关键的是，细胞毒性 T 细胞裂解靶细胞后，\textbf{病原体并没有随之死亡}，而是失去了藏身之所、重新暴露在体液中。此时，体液免疫产生的\textbf{抗体}可以立即与暴露出来的病原体结合，或者由其他吞噬细胞直接将其吞噬消灭。
+
+由此可见，体液免疫和细胞免疫绝不是各自为战的两条平行线，而是以\textbf{辅助性 T 细胞}为核心枢纽紧密交织的协同网络：辅助性 T 细胞既为 B 细胞提供第二信号和细胞因子，又为细胞毒性 T 细胞的分裂分化提供细胞因子。这也解释了为什么艾滋病病毒（HIV）主要破坏辅助性 T 细胞后，患者的\textbf{细胞免疫几乎完全丧失，体液免疫也大幅度下降}。
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.85cm and 1.1cm,
+  >=Stealth,
+  box/.style={rectangle, rounded corners=3pt, draw=deepblue, fill=softblue, text width=2.55cm, align=center, font=\footnotesize, inner sep=4pt, minimum height=0.85cm},
+  hub/.style={rectangle, rounded corners=4pt, draw=crimson, fill=softred, very thick, text width=2.8cm, align=center, font=\footnotesize\bfseries, inner sep=5pt, minimum height=1.0cm},
+  cbox/.style={rectangle, rounded corners=3pt, draw=forest, fill=softgreen, text width=2.65cm, align=center, font=\footnotesize, inner sep=4pt, minimum height=0.85cm},
+  tbox/.style={rectangle, rounded corners=3pt, draw=warmamber, fill=softamber, text width=2.65cm, align=center, font=\footnotesize, inner sep=4pt, minimum height=0.85cm},
+  arr/.style={->, thick, draw=black!75},
+  sarr/.style={->, thick, dashed, draw=crimson}
+]
+
+% 顶部病原体
+\node[tbox, text width=3.4cm, font=\footnotesize\bfseries] (pathogen) {侵入机体的病原体\\（含特定抗原）};
+
+% 第二层：APC（居中）
+\node[box, below=0.75cm of pathogen, text width=3.4cm] (apc) {抗原呈递细胞（APC）\\{\scriptsize 树突状细胞、巨噬细胞等}};
+
+% 第三层：左 B 细胞，中 辅助性 T 细胞，右 靶细胞+细胞毒性 T 细胞
+\node[hub, below=0.85cm of apc] (th) {辅助性 T 细胞\\{\scriptsize 协同网络核心枢纽}};
+
+\node[box, left=1.55cm of th] (bcell) {B 细胞\\{\scriptsize 接受双信号活化}};
+
+\node[cbox, right=1.55cm of th] (tc) {细胞毒性 T 细胞\\{\scriptsize 识别靶细胞表面变化}};
+
+% 第四层：体液免疫分化 vs 细胞免疫分化
+\node[box, below=1.0cm of bcell] (plasma) {浆细胞 \quad+\quad 记忆 B 细胞\\{\scriptsize （大部分） \quad （小部分）}};
+
+\node[cbox, below=1.0cm of tc] (newtc) {新细胞毒性 T 细胞\\+\quad 记忆 T 细胞};
+
+% 第五层：效应
+\node[box, below=0.85cm of plasma] (ab) {分泌大量\textbf{抗体}\\与游离病原体结合};
+
+\node[cbox, below=0.85cm of newtc] (lysis) {识别、接触、裂解靶细胞\\{\scriptsize （诱导\textbf{细胞凋亡}，暴露病原体）}};
+
+% 底部汇合
+\node[tbox, below=0.95cm of $(ab.south)!0.5!(lysis.south)$, text width=6.6cm, font=\footnotesize\bfseries] (clear) {抗体与暴露病原体结合，最终被其他免疫细胞（如巨噬细胞）吞噬消化};
+
+% 连线
+\draw[arr] (pathogen) -- node[right, font=\scriptsize] {摄取加工} (apc);
+\draw[arr] (pathogen.west) -| node[pos=0.25, above, font=\scriptsize, deepblue] {第一信号：直接接触} (bcell.north);
+\draw[arr] (pathogen.east) -| node[pos=0.25, above, font=\scriptsize, forest] {侵入宿主细胞形成靶细胞} (tc.north);
+\draw[arr] (apc) -- node[right, font=\scriptsize] {呈递抗原} (th);
+
+% 辅助性 T 细胞双向输出
+\draw[sarr] (th.west) -- node[above, font=\scriptsize, crimson] {第二信号} node[below, font=\scriptsize, crimson] {+ 细胞因子} (bcell.east);
+\draw[sarr] (th.east) -- node[above, font=\scriptsize, crimson] {分泌细胞因子} node[below, font=\scriptsize, crimson] {加速分裂分化} (tc.west);
+
+% 纵向效应箭头
+\draw[arr] (bcell) -- node[left, font=\scriptsize] {分裂分化} (plasma);
+\draw[arr] (plasma) -- (ab);
+\draw[arr] (tc) -- node[right, font=\scriptsize] {分裂分化} (newtc);
+\draw[arr] (newtc) -- (lysis);
+
+% 汇合箭头
+\draw[arr] (ab.south) |- (clear.west);
+\draw[arr] (lysis.south) |- (clear.east);
+
+% 底部左右大区标注
+\node[font=\footnotesize\bfseries, deepblue, above=0.12cm of bcell.north west, anchor=south west] {【体液免疫战线】};
+\node[font=\footnotesize\bfseries, forest, above=0.12cm of tc.north east, anchor=south east] {【细胞免疫战线】};
+
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+\begin{center}
+  {\small\color{gray}图 1：体液免疫与细胞免疫通过“辅助性 T 细胞”核心枢纽交汇的全景协同框图}
+\end{center}
+
+% ====================================================================
+\section{\color{deepblue} 免疫细胞识别与功能辨析全景表}
+% ====================================================================
+
+在广东高考生物选择题中，高频考查“哪些细胞能识别抗原”“哪些能特异性识别”“哪些能增殖分化”。把下表彻底背透，可以秒杀绝大多数免疫概念辨析选项：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabularx}{\textwidth}{p{2.5cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{1.6cm} X}
+\toprule
+\textbf{免疫细胞名称} & \textbf{能否识别抗原} & \textbf{是否具有特异性识别} & \textbf{能否分裂分化} & \textbf{核心职能与易错提醒} \\
+\midrule
+树突状细胞、巨噬细胞 & 能 & \textbf{否}（非特异性） & 否 & 属于 APC，吞噬、加工处理并呈递抗原 \\
+B 细胞 & 能 & \textbf{是} & 能 & 既能特异性识别抗原，也属于 APC；活化需双信号 \\
+辅助性 T 细胞 & 能 & \textbf{是} & 能 & 表面分子变化提供第二信号，分泌细胞因子 \\
+细胞毒性 T 细胞 & 能 & \textbf{是} & 能 & 识别靶细胞表面变化，活化后裂解靶细胞 \\
+记忆 B/T 细胞 & 能 & \textbf{是} & 能 & 寿命长，二次免疫时迅速增殖分化；\textbf{不直接分泌抗体} \\
+\textbf{浆细胞} & \textbf{不能} & \textbf{不能} & \textbf{不能} & \textbf{唯一不能识别抗原的免疫细胞}；唯一能分泌抗体 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tipbox}{高频易错辨析：三句话锁定 100\% 正确率}
+(1) \textbf{唯一不能识别抗原}的免疫细胞是\textbf{浆细胞}（高度分化，只管批量生产抗体，不认抗原也不分裂）；\\
+(2) \textbf{没有特异性识别能力}（只能非特异性识别）的免疫细胞是\textbf{树突状细胞和巨噬细胞}（切忌把同为 APC 的 B 细胞也算成无特异性！）；\\
+(3) \textbf{浆细胞的来源有两个}：初次免疫时来自 B 细胞的分裂分化；二次免疫时\textbf{主要来自记忆 B 细胞的迅速分裂分化}，同时也有部分来自 B 细胞。
+\end{tipbox}
+
+% ====================================================================
+\section{\color{deepblue} 二次免疫应答与疫苗接种的生物学原理}
+% ====================================================================
+
+初次感染病原体痊愈后，记忆 B 细胞与记忆 T 细胞并未消失，它们可以在抗原彻底清除后在体内留存几年甚至几十年。当同一种抗原再次侵入机体时，记忆 B 细胞不必像初次免疫那样从头等待漫长的信号动员，而是能够\textbf{迅速增殖分化为大量浆细胞，分化后快速产生大量抗体}。
+
+反映在生理指标上，二次免疫呈现出四个鲜明特征：\textbf{潜伏期更短（反应更快）、抗体产生量显著更高（反应更强）、高浓度抗体维持时间更长、机体患病程度极轻甚至在出现症状前就已清除病原体}。这正是临床上许多疫苗需要“多次间隔接种”（如第 0、1、6 个月接种乙肝疫苗）的原因：初次接种诱导机体产生一定量的抗体和记忆细胞；间隔一段时间后再次接种，能够激发强烈的二次免疫，使体内的\textbf{记忆细胞数量和抗体浓度大幅度提升}，从而提供持久而稳固的免疫保护。但两次接种间隔也不宜过短，否则初次接种产生的高浓度抗体可能会迅速与再次注入的疫苗抗原结合并将其清除，反而削弱了加强免疫的效果。
+
+% ====================================================================
+\section{\color{deepblue} 随堂练习与广东高考采分细则}
+% ====================================================================
+
+\subsection*{一、2019人教版新教材核心原话默写特训}
+\begin{enumerate}[label=\arabic*., leftmargin=2em, itemsep=3pt]
+  \item B 细胞活化需要两个信号的刺激：第一个信号是 \underline{\hspace{4.2cm}}；第二个信号是 \underline{\hspace{6.5cm}}。此外，还需要 \underline{\hspace{3.6cm}} 促进 B 细胞的分裂、分化过程。
+  \item 抗原呈递细胞包括 \underline{\hspace{5.0cm}}，它们都能摄取和加工处理抗原，并且可以将抗原信息暴露在细胞表面，以便呈递给其他免疫细胞。
+  \item 细胞毒性 T 细胞识别并接触、裂解被同样病原体感染的靶细胞，靶细胞裂解死亡属于 \underline{\hspace{2.2cm}}；病原体暴露出来后，\underline{\hspace{5.5cm}}。
+\end{enumerate}
+
+\subsection*{二、广东高考真题级选择题}
+\noindent\textbf{1.} 下列关于人体特异性免疫的叙述，正确的是（ \quad ）
+\begin{enumerate}[label=\Alph*., leftmargin=2.2em, itemsep=2pt]
+  \item 树突状细胞、巨噬细胞和浆细胞均属于抗原呈递细胞，均能摄取并呈递抗原
+  \item 体液免疫中，辅助性 T 细胞将抗原直接呈递给 B 细胞是激活 B 细胞的唯一信号
+  \item 细胞毒性 T 细胞裂解被病毒感染的靶细胞后，可直接将靶细胞内的病毒彻底消灭
+  \item 辅助性 T 细胞分泌的细胞因子在体液免疫和细胞免疫中均能促进相关免疫细胞的分裂分化
+\end{enumerate}
+
+\vspace{4pt}
+\noindent\textbf{2.} 某同学在接种某病毒灭活疫苗第 1 针后的第 28 天接种了第 2 针。与第 1 针相比，接种第 2 针后机体内发生的变化不包括（ \quad ）
+\begin{enumerate}[label=\Alph*., leftmargin=2.2em, itemsep=2pt]
+  \item 记忆 B 细胞迅速增殖分化并直接分泌大量特异性抗体
+  \item 血清中针对该病毒的抗体浓度峰值显著高于第 1 针
+  \item 产生大量抗体的时间明显短于接种第 1 针后
+  \item 体内针对该病毒的记忆细胞数量进一步增加
+\end{enumerate}
+
+\subsection*{三、实验分析大题（疫苗间隔接种与免疫缺陷）}
+\noindent\textbf{3.} 为研究辅助性 T 细胞在特异性免疫中的作用以及疫苗接种策略，科研人员利用健康小鼠（甲组）与先天性胸腺发育不全小鼠（乙组，缺乏成熟 T 细胞）开展实验，注射等量某胞内寄生病毒减毒疫苗，并检测特异性抗体水平与靶细胞裂解率。回答下列问题：
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, itemsep=2pt]
+  \item 与甲组相比，乙组小鼠注射疫苗后几乎检测不到靶细胞裂解，且血清中特异性抗体含量极低。请结合特异性免疫过程分析乙组抗体含量极低的原因。
+  \item 对甲组小鼠间隔 4 周注射第二针同种疫苗后，抗体浓度迅速飙升。临床上为何要求两针疫苗之间需要间隔一定时间，既不能间隔过短，也不能无限拖延？
+\end{enumerate}
+
+\vspace{6pt}
+\begin{scorebox}{参考答案与广东高考逐分采分红线}
+\textbf{一、原话默写答案}：\\
+1. 病原体和 B 细胞直接接触；辅助性 T 细胞表面的特定分子发生变化并与 B 细胞结合；辅助性 T 细胞分泌的细胞因子。\\
+2. B 细胞、树突状细胞和巨噬细胞。\\
+3. 细胞凋亡；抗体可以与之结合，或被其他细胞吞噬掉。
+
+\vspace{4pt}
+\noindent\textbf{二、选择题解析}：\\
+1. \textbf{选 D}。A 项错：浆细胞不能识别抗原，不属于 APC（APC 为 B 细胞、树突状细胞、巨噬细胞）；B 项错：B 细胞活化需双信号，且第二信号是辅助性 T 细胞表面特定分子变化并与 B 细胞结合；C 项错：细胞毒性 T 细胞只能裂解靶细胞使病原体暴露，不能直接消灭病毒。\\
+2. \textbf{选 A}。记忆 B 细胞\textbf{不能直接分泌抗体}，必须先迅速增殖分化为\textbf{浆细胞}，再由浆细胞分泌大量抗体！
+
+\vspace{4pt}
+\noindent\textbf{三、实验分析大题逐分采分细则（共 6 分）}：\\
+(1) \textbf{采分点（3 分）}：乙组小鼠先天性胸腺发育不全，缺乏成熟的辅助性 T 细胞（1 分）；体液免疫中，B 细胞的活化需要辅助性 T 细胞表面特定分子发生变化并与 B 细胞结合作为第二信号，且需要辅助性 T 细胞分泌细胞因子促进其分裂分化为浆细胞（1 分）；因此乙组 B 细胞难以活化分化为浆细胞，导致抗体含量极低（1 分）。\\
+\textbf{【扣分红线】}：若写成“缺乏 T 细胞导致无法将抗原呈递给 B 细胞”，按新教材标准扣除关键机制分！
+
+(2) \textbf{采分点（3 分）}：间隔一段时间再接种，可刺激初次免疫产生的记忆 B 细胞迅速增殖分化为大量浆细胞，产生更多抗体和记忆细胞，增强免疫保护效果（1 分）；若间隔过短，初次接种产生的较高浓度抗体会与第二次注射的疫苗抗原迅速结合并将其清除，减弱免疫刺激效果（1 分）；若间隔过长，体内抗体浓度下降、记忆细胞数量减少，保护力减弱且易在间隔期内发生感染（1 分）。
+\end{scorebox}
+
+\end{document}

@@ -1,0 +1,72 @@
+{
+  "concurrency": 3,
+  "enable_pairwise_elo": true,
+  "pairwise_case_limit": 8,
+  "candidates": [
+    {
+      "name": "Gemini-Candidate",
+      "provider": "gemini",
+      "model": "gemini-2.5-pro",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384,
+      "input_price_per_1m": 1.25,
+      "output_price_per_1m": 10.0
+    },
+    {
+      "name": "OpenAI-Candidate",
+      "provider": "openai",
+      "model": "gpt-5",
+      "api_key_env": "OPENAI_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384,
+      "input_price_per_1m": 1.25,
+      "output_price_per_1m": 10.0,
+      "extra_params": {
+        "reasoning_effort": "medium"
+      }
+    },
+    {
+      "name": "Anthropic-Candidate",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.2,
+      "max_tokens": 16384,
+      "input_price_per_1m": 3.0,
+      "output_price_per_1m": 15.0
+    }
+  ],
+  "judges": [
+    {
+      "name": "Judge-Gemini",
+      "provider": "gemini",
+      "model": "gemini-2.5-pro",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "input_price_per_1m": 1.25,
+      "output_price_per_1m": 10.0
+    },
+    {
+      "name": "Judge-OpenAI",
+      "provider": "openai",
+      "model": "gpt-5",
+      "api_key_env": "OPENAI_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "input_price_per_1m": 1.25,
+      "output_price_per_1m": 10.0
+    },
+    {
+      "name": "Judge-Anthropic",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "temperature": 0.0,
+      "max_tokens": 4096,
+      "input_price_per_1m": 3.0,
+      "output_price_per_1m": 15.0
+    }
+  ]
+}

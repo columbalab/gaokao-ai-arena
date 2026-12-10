@@ -1,0 +1,463 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.1cm,right=2.1cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\setlength{\emergencystretch}{3em}
+\linespread{1.24}
+
+\definecolor{gdblue}{RGB}{20,75,140}
+\definecolor{gdteal}{RGB}{15,115,105}
+\definecolor{gdamber}{RGB}{175,95,15}
+\definecolor{gdgray}{RGB}{246,248,250}
+
+\newcommand{\cnum}[1]{\tikz[baseline=(char.base)]{\node[shape=circle,draw=gdblue,inner sep=1pt,font=\scriptsize\sffamily\bfseries,text=gdblue] (char) {#1};}}
+
+\newtcolorbox{guidebox}[1]{
+  enhanced,breakable,
+  colback=gdgray,colframe=gdblue,
+  coltitle=white,fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.8pt,arc=2mm,
+  left=3.5mm,right=3.5mm,top=2.5mm,bottom=2.5mm
+}
+
+\newtcolorbox{anchorbox}[1]{
+  enhanced,breakable,
+  colback=gdteal!5!white,colframe=gdteal,
+  coltitle=white,fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.7pt,arc=1.5mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm
+}
+
+\newtcolorbox{eureka}[1]{
+  enhanced,breakable,
+  colback=gdamber!6!white,colframe=gdamber,
+  coltitle=white,fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.8pt,arc=1.5mm,
+  left=3.5mm,right=3.5mm,top=2mm,bottom=2mm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 广东高二数学专题探究工作册 $\cdot$ 圆锥曲线切线对偶}
+\fancyhead[R]{\small 抛物线 $y^2=4x$ 阿基米德三角形渐进式探究}
+\fancyfoot[C]{\small 第 \thepage\ 页}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\textbf{\LARGE 从具象焦点弦手算到切线对偶：\\抛物线 $y^2 = 4x$ 阿基米德三角形渐进式探究工作册}}
+\author{广东新高考数学深度教研组 $\cdot$ 波利亚渐进式探究范式}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{guidebox}{【探究指南与实验标本】波利亚“先猜后证”手算实验室}
+古希腊数学家阿基米德在研究抛物线弓形面积时，发现抛物线的任意一条弦 $AB$ 与过 $A, B$ 两点的两条切线所围成的三角形 $\triangle PAB$ 蕴藏着惊人的几何对称性与代数简洁美，后世称之为\textbf{阿基米德三角形}。在广东新高考（全国新高考 I 卷）解析几何压轴题中，这一构型更是“切点弦过定点”“垂直张角证明”与“面积最值计算”的母题源头。
+
+\textbf{使用守则}：本工作册严格遵循波利亚（G.~Polya）渐进式发现法，全文分为\textbf{第一部分：渐进式探究问题卷}与\textbf{第二部分：分步提示与完整解析卷}。请务必在独立完成第一部分的具象手算、归纳猜想与代数推演后，再翻阅第二部分核对思路。
+
+\textbf{基准实验标本}：平面直角坐标系 $xOy$ 中，固定标准抛物线 $C: y^2 = 4x$，其焦点为 $F(1, 0)$，准线为 $l: x = -1$。设 $A(x_1, y_1), B(x_2, y_2)$ 为抛物线 $C$ 上相异两点（$y_1 \neq y_2$），过 $A, B$ 分别作抛物线 $C$ 的切线 $l_A, l_B$，两切线相交于点 $P(x_P, y_P)$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,scale=0.95]
+  \draw[->,thick,black!75] (-2.2,0) -- (3.6,0) node[below right] {$x$};
+  \draw[->,thick,black!75] (0,-2.3) -- (0,2.8) node[above left] {$y$};
+  \node[below left,font=\small] at (0,0) {$O$};
+  \draw[dashed,thick,gdteal] (-1,-2.2) -- (-1,2.6) node[above,font=\small] {准线 $l: x=-1$};
+  \draw[very thick,gdblue,domain=-2.1:2.55,samples=80] plot ({0.25*\x*\x},{\x});
+  \node[right,gdblue,font=\small\bfseries] at (1.7,2.5) {$C: y^2=4x$};
+  \fill[black] (1,0) circle (1.8pt) node[below right,font=\small] {$F(1,0)$};
+  \coordinate (A) at (1.44,2.4);
+  \coordinate (B) at (0.36,-1.2);
+  \coordinate (P) at (-0.72,0.6);
+  \draw[thick,black!80] (A) -- (B);
+  \draw[thick,gdamber] ($(P)!-0.2!(A)$) -- ($(A)!-0.25!(P)$);
+  \draw[thick,gdamber] ($(P)!-0.2!(B)$) -- ($(B)!-0.35!(P)$);
+  \fill[gdblue] (A) circle (2pt) node[right,font=\small] {$A(x_1,y_1)$};
+  \fill[gdblue] (B) circle (2pt) node[below right,font=\small] {$B(x_2,y_2)$};
+  \fill[gdamber!90!black] (P) circle (2pt) node[above left,font=\small] {$P(x_P,y_P)$};
+\end{tikzpicture}
+\end{center}
+\end{guidebox}
+
+\subsection*{【关卡总览表】}
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{>{\bfseries}l l c X}
+\toprule
+关卡序列 & 核心探究主题 & 题号分布 & 思维进阶目标与高考能力指向 \\
+\midrule
+第一关 & 具象焦点弦手算破冰 & 探究题 1--3 & 从竖直通径与斜率为 $1$ 的焦点弦出发，亲手算出切线交点坐标与特殊垂直关系，积累归纳猜想的原始实验数据。 \\
+第二关 & 切线对偶与坐标通式 & 探究题 4--6 & 推导抛物线任意点切线方程，建立切线交点坐标通式，打通“焦点弦”与“准线交点”的充要对偶链条。 \\
+第三关 & 水平割补与面积最值 & 探究题 7--9 & 发现中位线平行于对称轴的几何不变量，用水平割补法导出面积立方公式并求焦点阿基米德三角形面积最值。 \\
+第四关 & 高考考场无痕落地 & 探究题 10--11 & 演练“草稿纸对偶结论 $10$ 秒锁死靶心”与“答题卡导数/同构韦达无超纲满分书写”的双轨实战策略。 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\vspace{0.5em}
+\section{第一部分：渐进式探究问题卷}
+
+\subsection{第一关：具象数字标本破冰——亲手触摸焦点弦上的几何奇迹}
+
+在面对抽象字母参数之前，先像实验物理学家一样解剖两个最简单的数字标本。固定抛物线 $C: y^2 = 4x$，焦点 $F(1, 0)$，准线 $l: x = -1$。
+
+\begin{enumerate}[label=\textbf{【探究题 \arabic*】},leftmargin=*,itemsep=0.8em]
+  \item \textbf{（对称通径标本：垂直于 $x$ 轴的焦点弦）}
+  过焦点 $F(1, 0)$ 作垂直于 $x$ 轴的直线交抛物线 $C: y^2 = 4x$ 于 $A, B$ 两点（点 $A$ 在第一象限，点 $B$ 在第四象限）。
+  \begin{enumerate}[label=(\arabic*)]
+    \item 写出 $A, B$ 两点的具体坐标；对于上半支 $y = 2\sqrt{x}$（$x > 0$），利用导数求出点 $A$ 处的切线斜率及切线 $l_A$ 的方程，并根据对称性（或联立判别式 $\Delta = 0$）求出点 $B$ 处的切线 $l_B$ 的方程。
+    \item 联立 $l_A$ 与 $l_B$ 求出交点 $P$ 的坐标，检验点 $P$ 是否落在准线 $l: x = -1$ 上，并判断两条切线 $PA$ 与 $PB$ 的位置关系、直线 $PF$ 与弦 $AB$ 的位置关系。
+  \end{enumerate}
+
+  \item \textbf{（非对称斜弦标本：斜率为 $1$ 的焦点弦）}
+  在探究题 1 中图形关于 $x$ 轴高度对称，那些优美性质会不会只是对称带来的巧合？现在打破对称性：过焦点 $F(1, 0)$ 作斜率 $k = 1$ 的直线交抛物线 $C: y^2 = 4x$ 于 $A(x_1, y_1), B(x_2, y_2)$ 两点（设 $y_1 > y_2$）。
+  \begin{enumerate}[label=(\arabic*)]
+    \item 写出直线 $AB$ 的方程，与 $y^2 = 4x$ 联立消去 $x$ 得到关于 $y$ 的一元二次方程，求出 $y_1 + y_2$、$y_1 y_2$ 以及 $A, B$ 两点的坐标。
+    \item 分别写出过 $A, B$ 两点的抛物线切线方程并求其交点 $P(x_P, y_P)$ 的具体坐标。检验此时点 $P$ 是否依然落在准线 $l: x = -1$ 上？
+    \item 计算切线斜率乘积 $k_{PA}\cdot k_{PB}$ 以及直线 $PF$ 的斜率 $k_{PF}$，检验 $PA \perp PB$ 与 $PF \perp AB$ 在非对称焦点弦下是否依然成立！
+  \end{enumerate}
+
+  \item \textbf{（面积初探与单调性猜想）}
+  分别计算探究题 1（垂直焦点弦）与探究题 2（斜率为 $1$ 的焦点弦）中阿基米德三角形 $\triangle PAB$ 的具体面积数值。对比两个结果，大胆猜想：当过焦点 $F(1, 0)$ 的动弦 $AB$ 绕焦点旋转时，弦 $AB$ 处于什么位置会使 $\triangle PAB$ 的面积取得最小值？
+\end{enumerate}
+
+\begin{anchorbox}{第一关概念锚点提示}
+\cnum{1} 抛物线 $y^2 = 4x$ 不是整个平面上 $y$ 关于 $x$ 的单值函数，但在第一象限可化为 $y = 2\sqrt{x}$ 求导，第四象限可化为 $y = -2\sqrt{x}$ 求导；也可以设过切点的直线为 $x - x_0 = m(y - y_0)$ 代入 $y^2 = 4x$ 令 $\Delta = 0$，一次性回避上下半支分类。\\
+\cnum{2} 在探究题 2 中，求交点 $P$ 时不妨观察 $x_P, y_P$ 与韦达定理中 $y_1 + y_2, y_1 y_2$ 的直接联系，避免陷入繁琐的无理数根式运算！
+\end{anchorbox}
+
+\subsection{第二关：从特殊到一般——切线方程与交点对偶通式}
+
+为了摆脱逐次解无理根的苦役，我们需要建立对抛物线上\textbf{任意位置}弦 $AB$ 均适用的代数引擎。
+
+\begin{enumerate}[label=\textbf{【探究题 \arabic*】},resume,leftmargin=*,itemsep=0.8em]
+  \item \textbf{（抛物线切线“半代换”方程的严格推导）}
+  设 $M(x_0, y_0)$ 是抛物线 $C: y^2 = 4x$ 上的任意一点（含原点 $O(0,0)$）。请通过联立方程令判别式 $\Delta = 0$（或对 $y \neq 0$ 分上下支求导并补充验证原点），推导出抛物线 $C$ 在点 $M(x_0, y_0)$ 处的切线方程（要求化简为仅含一次项 $x, y$ 及坐标 $x_0, y_0$ 的整式形式），并进一步推广写出标准抛物线 $y^2 = 2px$（$p > 0$）在点 $M(x_0, y_0)$ 处的切线方程。
+
+  \item \textbf{（阿基米德三角形顶点坐标通式）}
+  设 $A(x_1, y_1), B(x_2, y_2)$（$y_1 \neq y_2$）为抛物线 $y^2 = 2px$（$p > 0$）上的任意两点，点 $A, B$ 处的两条切线相交于点 $P(x_P, y_P)$。
+  \begin{enumerate}[label=(\arabic*)]
+    \item 利用探究题 4 的切线方程及 $x_1 = \frac{y_1^2}{2p}, x_2 = \frac{y_2^2}{2p}$，联立解出 $x_P$ 与 $y_P$ 关于 $y_1, y_2$ 和 $p$ 的表达式，并写出在标本 $y^2 = 4x$（即 $p = 2$）下的特化公式。
+    \item 观察纵坐标 $y_P$ 的表达式，指出切线交点 $P$ 与弦 $AB$ 的中点 $M(x_M, y_M)$ 在空间位置上满足怎样的平行关系。
+  \end{enumerate}
+
+  \item \textbf{（阿基米德核心性质定理的双向对偶证明）}
+  回到基准抛物线 $C: y^2 = 4x$（焦点 $F(1,0)$，准线 $l: x = -1$），利用探究题 5 的坐标通式完成以下推理论证：
+  \begin{enumerate}[label=(\arabic*)]
+    \item 若弦 $AB$ 过焦点 $F(1,0)$，求证：\cnum{1} 交点 $P$ 恒在准线 $l: x = -1$ 上；\cnum{2} 两条切线恒满足 $PA \perp PB$；\cnum{3} 恒有 $PF \perp AB$（提示：注意单独验证弦 $AB$ 垂直于 $x$ 轴斜率不存在的情形）。
+    \item 反过来（逆命题探究）：若已知切线交点 $P$ 在准线 $l: x = -1$ 上滑动，从点 $P$ 向抛物线 $C$ 引两条切线，切点为 $A, B$，试探究切点弦 $AB$ 是否恒过某一定点？若过定点，请求出该定点坐标并给出代数证明。
+  \end{enumerate}
+\end{enumerate}
+
+\begin{anchorbox}{第二关概念锚点提示}
+\cnum{1} 在联立两条切线方程求 $P(x_P, y_P)$ 时，先把方程中的 $x_1, x_2$ 统一改写为 $\frac{y_1^2}{2p}, \frac{y_2^2}{2p}$，将两式相减并提取公因式 $(y_1 - y_2)$，两行即可破局！\\
+\cnum{2} 在证明逆命题“点 $P(-1, t)$ 引双切线求弦 $AB$ 方程”时，请留意点 $P(-1, t)$ 同时代入两条切线方程所展现的\textbf{结构同构性}（两点确定唯一直线原理）。
+\end{anchorbox}
+
+\subsection{第三关：几何割补降维——阿基米德三角形的面积公式与最值}
+
+常规求三角形面积往往使用“弦长 $|AB| \times$ 点到直线距离 $d$”，根号套根号极易算崩。利用第二关发现的平行关系，我们可以实现无根号降维打击！
+
+\begin{enumerate}[label=\textbf{【探究题 \arabic*】},resume,leftmargin=*,itemsep=0.8em]
+  \item \textbf{（水平中位割线长度公式）}
+  对于抛物线 $y^2 = 2px$（$p > 0$）上的任意阿基米德三角形 $\triangle PAB$，记弦 $AB$ 的中点为 $M(x_M, y_M)$。试用 $|y_1 - y_2|$ 与 $p$ 表示水平线段 $|PM| = |x_M - x_P|$ 的长度，并判断点 $M$ 始终位于点 $P$ 的左侧还是右侧。
+
+  \item \textbf{（水平割补推导面积公式）}
+  以水平线段 $PM$ 为公共底边，将 $\triangle PAB$ 分割为上下两个小三角形 $\triangle PAM$ 与 $\triangle PBM$，推导出 $S_{\triangle PAB}$ 仅用纵坐标之差 $|y_1 - y_2|$ 与 $p$ 表示的简洁通式，并用该通式口算复核第一关探究题 1 与探究题 2 的面积结果！
+
+  \item \textbf{（焦点阿基米德三角形的面积表达式与最值）}
+  设抛物线 $C: y^2 = 4x$ 的焦点弦 $AB$ 所在直线的方程为 $x = my + 1$（$m \in \mathbb{R}$，倾斜角为 $\theta \in (0, \pi)$，即 $m = \cot\theta$）。试用参数 $m$（及倾斜角 $\theta$）表示阿基米德三角形面积 $S_{\triangle PAB}$，并严格证明你在探究题 3 中提出的面积最小值猜想，指出取最小值时直线 $AB$ 的方程。
+\end{enumerate}
+
+\begin{anchorbox}{第三关概念锚点提示}
+斜三角形面积的高考黄金割补公式：若一条水平直线将 $\triangle PAB$ 截出水平截距 $|PM|$，则面积恒等于 $\frac{1}{2} \cdot |PM| \cdot |y_A - y_B|$，完全不需要计算斜弦长和点到直线的距离！
+\end{anchorbox}
+
+\subsection{第四关：广东高考考场无痕落地——草稿秒杀与卷面满分双轨制}
+
+在广东高考解析几何大题中，“阿基米德三角形定理”“极点与极线”均属于教材外竞赛/大学射影几何术语，\textbf{直接不加证明引用必遭扣分}。真正的高手懂得“心中有极线，卷面无超纲”。
+
+\begin{enumerate}[label=\textbf{【探究题 \arabic*】},resume,leftmargin=*,itemsep=0.8em]
+  \item \textbf{（考场 $10$ 秒草稿靶心预判训练）}
+  阅读以下广东新高考压轴仿真大题：
+  \begin{quote}
+  已知抛物线 $C: y^2 = 4x$ 的焦点为 $F$，动点 $P$ 在直线 $l_0: x = -2$ 上运动（注意：本题故意将准线 $x = -1$ 平移改为 $x = -2$！）。过点 $P$ 作抛物线 $C$ 的两条切线，切点分别为 $A, B$。\\
+  （1）证明：直线 $AB$ 恒过某一定点 $Q$，并求出点 $Q$ 的坐标；\\
+  （2）求 $\triangle PAB$ 面积的最小值。
+  \end{quote}
+  请先在草稿纸上直接运用第二、三关建立的切线交点坐标通式与面积通式，在 $10$ 秒内快速锁定定点 $Q$ 的坐标以及 $\triangle PAB$ 面积的最小值！
+
+  \item \textbf{（广东新高考 I 卷答题卡无痕满分步骤书写）}
+  针对探究题 10 的高考仿真题，请模仿广东省高考数学评卷标准细则，写出一份\textbf{严禁出现“阿基米德三角形”“极线”“半代换法则”等任何超纲名词}、逻辑链条滴水不漏的高考满分答题卡示范解答（要求完整写出切线方程的判别式或导数推导过程、同构方程导出直线 $AB$ 的过程以及韦达定理求面积最值的过程）。
+\end{enumerate}
+
+\begin{anchorbox}{第四关概念锚点提示}
+当动点 $P$ 所在直线从准线 $x = -1$ 变为 $x = -2$ 时，切线不再互相垂直，但坐标通式与水平割补面积公式依然 $100\%$ 成立！卷面书写时，用“设切线与抛物线联立 $\Delta = 0$”推切线方程，仅需 $3$ 行即可完全合法化。
+\end{anchorbox}
+
+\newpage
+\section{第二部分：分步提示与完整解析卷（通关对照手册）}
+
+\subsection{第一关完整解析：具象数字标本破冰}
+
+\subsubsection*{【探究题 1 解析】（对称通径标本）}
+\textbf{分步提示}：将 $x = 1$ 代入 $y^2 = 4x$ 得 $y = \pm 2$；对上半支 $y = 2x^{1/2}$ 求导得 $y' = x^{-1/2}$。
+
+\textbf{完整推导}：
+\begin{enumerate}[label=(\arabic*)]
+  \item 过焦点 $F(1, 0)$ 且垂直于 $x$ 轴的直线方程为 $x = 1$，代入 $y^2 = 4x$ 得 $y^2 = 4$，因点 $A$ 在第一象限、点 $B$ 在第四象限，故 $A(1, 2),\ B(1, -2)$。\\
+  当 $y > 0$ 时，抛物线上半支方程为 $y = 2\sqrt{x}$，求导得 $y' = \frac{1}{\sqrt{x}}$。在点 $A(1, 2)$ 处切线斜率 $k_{PA} = \left.\frac{1}{\sqrt{x}}\right|_{x=1} = 1$，故切线 $l_A$ 的方程为：
+  \[
+    y - 2 = 1\cdot(x - 1) \implies x - y + 1 = 0.
+  \]
+  由抛物线关于 $x$ 轴对称（或对下半支 $y = -2\sqrt{x}$ 求导得 $\left.y'\right|_{x=1} = -1$），点 $B(1, -2)$ 处的切线 $l_B$ 方程为：
+  \[
+    y - (-2) = -1\cdot(x - 1) \implies x + y + 1 = 0.
+  \]
+  \item 联立 $\begin{cases} x - y + 1 = 0 \\ x + y + 1 = 0 \end{cases}$，两式相加得 $2x + 2 = 0 \implies x_P = -1$，代回得 $y_P = 0$，即交点为 $P(-1, 0)$。
+  \begin{itemize}[leftmargin=2em,itemsep=0.2em]
+    \item 因 $x_P = -1$，点 $P(-1, 0)$ \textbf{恰落在准线 $l: x = -1$ 上}（即为准线与 $x$ 轴的交点）；
+    \item 由 $k_{PA} = 1,\ k_{PB} = -1$，得 $k_{PA}\cdot k_{PB} = -1$，故 \textbf{两条切线互相垂直（$PA \perp PB$）}；
+    \item 直线 $PF$ 连接 $P(-1, 0)$ 与 $F(1, 0)$，即为 $x$ 轴（水平线 $y = 0$），而弦 $AB$ 为竖直线 $x = 1$，故 \textbf{$PF \perp AB$}！
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{【探究题 2 解析】（斜率为 $1$ 的非对称焦点弦标本）}
+\textbf{分步提示}：利用判别式法先求过任意点切线斜率 $k = \frac{2}{y_0}$，再整体利用韦达定理 $y_1 + y_2 = 4,\ y_1 y_2 = -4$ 算交点。
+
+\textbf{完整推导}：
+\begin{enumerate}[label=(\arabic*)]
+  \item 过 $F(1, 0)$ 且斜率 $k = 1$ 的直线 $AB$ 方程为 $y = x - 1$，即 $x = y + 1$。代入 $y^2 = 4x$ 得：
+  \[
+    y^2 - 4y - 4 = 0.
+  \]
+  由韦达定理得 $y_1 + y_2 = 4,\ y_1 y_2 = -4$。直接求根得 $y_1 = 2 + 2\sqrt{2},\ y_2 = 2 - 2\sqrt{2}$，对应横坐标 $x_1 = y_1 + 1 = 3 + 2\sqrt{2},\ x_2 = 3 - 2\sqrt{2}$，即 $A(3+2\sqrt{2}, 2+2\sqrt{2}),\ B(3-2\sqrt{2}, 2-2\sqrt{2})$。
+  \item 对于点 $A(x_1, y_1)$（$y_1 > 0$），由 $y = 2\sqrt{x}$ 得切线斜率 $k_{PA} = \frac{1}{\sqrt{x_1}} = \frac{2}{y_1}$；对于点 $B(x_2, y_2)$（$y_2 = 2 - 2\sqrt{2} < 0$），由 $y = -2\sqrt{x}$ 得 $y' = -\frac{1}{\sqrt{x}} = \frac{2}{-2\sqrt{x}} = \frac{2}{y}$，故斜率同样统一满足 $k_{PB} = \frac{2}{y_2}$！\\
+  切线 $l_A$：$y - y_1 = \frac{2}{y_1}(x - x_1) \implies y_1 y - y_1^2 = 2x - 2x_1$。代入 $y_1^2 = 4x_1$，化简得 $2x - y_1 y + \frac{y_1^2}{2} = 0$。\\
+  同理，切线 $l_B$ 为 $2x - y_2 y + \frac{y_2^2}{2} = 0$。\\
+  两式相减消去 $2x$：$-(y_1 - y_2)y_P + \frac{1}{2}(y_1^2 - y_2^2) = 0$。因 $y_1 \neq y_2$，约去 $(y_1 - y_2)$ 得：
+  \[
+    y_P = \frac{y_1 + y_2}{2} = \frac{4}{2} = 2, \qquad
+    x_P = \frac{y_1 y_P}{2} - \frac{y_1^2}{4} = \frac{y_1(y_1 + y_2) - y_1^2}{4} = \frac{y_1 y_2}{4} = \frac{-4}{4} = -1.
+  \]
+  故交点坐标为 $P(-1, 2)$！尽管弦 $AB$ 严重偏斜，交点 $P(-1, 2)$ \textbf{依然精准落在准线 $l: x = -1$ 上}！
+  \item 验证垂直性质：
+  \begin{itemize}[leftmargin=2em,itemsep=0.2em]
+    \item 切线斜率之积：$k_{PA}\cdot k_{PB} = \frac{2}{y_1}\cdot\frac{2}{y_2} = \frac{4}{y_1 y_2} = \frac{4}{-4} = -1 \implies PA \perp PB$ 依然成立！
+    \item 直线 $PF$ 的斜率：由 $P(-1, 2)$ 与 $F(1, 0)$ 得 $k_{PF} = \frac{2 - 0}{-1 - 1} = -1$。因弦 $AB$ 斜率 $k_{AB} = 1$，故 $k_{PF}\cdot k_{AB} = (-1)\times 1 = -1 \implies PF \perp AB$ 依然成立！
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{【探究题 3 解析】（面积初探与单调性猜想）}
+\begin{itemize}[leftmargin=2em,itemsep=0.3em]
+  \item 在探究题 1 中：$|AB| = 2 - (-2) = 4$，点 $P(-1, 0)$ 到直线 $AB: x = 1$ 的距离 $d_1 = 1 - (-1) = 2$，故：
+  \[
+    S_1 = \frac{1}{2} \times 4 \times 2 = 4.
+  \]
+  \item 在探究题 2 中：由焦点弦长公式 $|AB| = x_1 + x_2 + p = (y_1 + 1) + (y_2 + 1) + 2 = (y_1 + y_2) + 4 = 8$；点 $P(-1, 2)$ 到直线 $AB: x - y - 1 = 0$ 的距离 $d_2 = \frac{|-1 - 2 - 1|}{\sqrt{1^2 + (-1)^2}} = \frac{4}{\sqrt{2}} = 2\sqrt{2}$，故：
+  \[
+    S_2 = \frac{1}{2} \times 8 \times 2\sqrt{2} = 8\sqrt{2} \approx 11.31.
+  \]
+  \item \textbf{归纳猜想}：显然 $S_1 = 4 < S_2 = 8\sqrt{2}$。当焦点弦倾斜程度增大（越平缓）时，阿基米德三角形面积急剧变大；猜想当\textbf{焦点弦 $AB$ 垂直于对称轴（即通径 $x = 1$）}时，$\triangle PAB$ 的面积取得最小值 $4$。
+\end{itemize}
+
+\begin{eureka}{【顿悟时刻 1】特殊标本揭示的不变量信号}
+从垂直弦 $P(-1, 0)$ 到斜弦 $P(-1, 2)$，点 $A, B$ 的坐标早已面目全非（甚至出现了 $\sqrt{2}$），但 $x_P = -1$、$PA \perp PB$、$PF \perp AB$ 三大几何特征纹丝不动！这绝非巧合，背后必然由韦达定理中的定值 $y_1 y_2 = -4$ 所支配。
+\end{eureka}
+
+\subsection{第二关完整解析：切线对偶与坐标通式}
+
+\subsubsection*{【探究题 4 解析】（切线“半代换”方程推导）}
+\textbf{完整推导（判别式通法，零分类死角）}：
+设点 $M(x_0, y_0)$ 在抛物线 $y^2 = 2px$（$p > 0$）上，即满足 $y_0^2 = 2p x_0$。\\
+因为抛物线开口向右，过其上任一点的切线不可能平行于 $x$ 轴（若 $y = c$ 则与抛物线只有一个交点而非相切），故可设切线方程为 $x - x_0 = m(y - y_0)$，即 $x = my + x_0 - m y_0$。\\
+代入 $y^2 = 2px$ 整理得：
+\[
+  y^2 - 2pmy + 2pm y_0 - 2p x_0 = 0.
+\]
+将 $2p x_0 = y_0^2$ 代入，由相切条件判别式 $\Delta = 0$ 得：
+\[
+  \Delta = (-2pm)^2 - 4\bigl(2pm y_0 - y_0^2\bigr) = 4\bigl(p^2 m^2 - 2pm y_0 + y_0^2\bigr) = 4(pm - y_0)^2 = 0 \implies m = \frac{y_0}{p}.
+\]
+回代切线方程：$x - x_0 = \frac{y_0}{p}(y - y_0) \implies px - p x_0 = y_0 y - y_0^2$。再用 $y_0^2 = 2p x_0$ 化简，即得标准抛物线 $y^2 = 2px$ 在点 $M(x_0, y_0)$ 处的切线方程：
+\[
+  y_0 y = p(x + x_0).
+\]
+当 $2p = 4$（即 $p = 2$）时，抛物线 $C: y^2 = 4x$ 在点 $M(x_0, y_0)$ 处的切线方程为：
+\[
+  y_0 y = 2(x + x_0).
+\]
+
+\subsubsection*{【探究题 5 解析】（阿基米德三角形顶点坐标通式）}
+\begin{enumerate}[label=(\arabic*)]
+  \item 过 $A(x_1, y_1), B(x_2, y_2)$ 的两条切线方程分别为 $y_1 y = p(x + x_1)$ 与 $y_2 y = p(x + x_2)$。将 $x_1 = \frac{y_1^2}{2p},\ x_2 = \frac{y_2^2}{2p}$ 代入得方程组：
+  \[
+    \begin{cases}
+      p x_P - y_1 y_P + \dfrac{y_1^2}{2} = 0, \\[6pt]
+      p x_P - y_2 y_P + \dfrac{y_2^2}{2} = 0.
+    \end{cases}
+  \]
+  两式相减得 $-(y_1 - y_2)y_P + \frac{1}{2}(y_1 - y_2)(y_1 + y_2) = 0$。因 $y_1 \neq y_2$，得：
+  \[
+    y_P = \frac{y_1 + y_2}{2}, \qquad
+    x_P = \frac{y_1 y_P - \frac{1}{2}y_1^2}{p} = \frac{y_1 y_2}{2p}.
+  \]
+  特化到标本 $y^2 = 4x$（$p = 2$）时，交点坐标公式为：
+  \[
+    x_P = \frac{y_1 y_2}{4}, \qquad y_P = \frac{y_1 + y_2}{2}.
+  \]
+  \item 弦 $AB$ 的中点 $M$ 的纵坐标为 $y_M = \frac{y_1 + y_2}{2}$。对比发现恒有 \textbf{$y_P = y_M$}！这意味着阿基米德三角形顶点 $P$ 与底边中点 $M$ 的连线 \textbf{$PM$ 恒平行于抛物线的对称轴（$x$ 轴）}！
+\end{enumerate}
+
+\subsubsection*{【探究题 6 解析】（焦点弦与准线交点的充要对偶证明）}
+\begin{enumerate}[label=(\arabic*)]
+  \item 设弦 $AB$ 过焦点 $F(1, 0)$，由于弦 $AB$ 不可能水平，故可统一设其方程为 $x = my + 1$（$m \in \mathbb{R}$，当 $m = 0$ 时恰好涵盖垂直于 $x$ 轴的通径 $x = 1$）。\\
+  联立 $\begin{cases} x = my + 1 \\ y^2 = 4x \end{cases}$ 得 $y^2 - 4my - 4 = 0$（$\Delta = 16m^2 + 16 > 0$ 恒成立），由韦达定理得：
+  \[
+    y_1 + y_2 = 4m, \qquad y_1 y_2 = -4.
+  \]
+  \begin{itemize}[leftmargin=2em,itemsep=0.25em]
+    \item \cnum{1} 代入探究题 5 公式得 $x_P = \frac{y_1 y_2}{4} = \frac{-4}{4} = -1,\ y_P = \frac{y_1 + y_2}{2} = 2m$，即 $P(-1, 2m)$，故点 $P$ \textbf{恒在准线 $l: x = -1$ 上}。
+    \item \cnum{2} 因 $y_1 y_2 = -4 \neq 0$，两切线斜率均存在，分别为 $k_{PA} = \frac{2}{y_1},\ k_{PB} = \frac{2}{y_2}$，故 $k_{PA}\cdot k_{PB} = \frac{4}{y_1 y_2} = -1$，即 \textbf{$PA \perp PB$}。
+    \item \cnum{3} 当 $m = 0$ 时，$P(-1, 0)$，直线 $PF$ 为 $y = 0$，弦 $AB$ 为 $x = 1$，显然 $PF \perp AB$；当 $m \neq 0$ 时，弦 $AB$ 的斜率 $k_{AB} = \frac{1}{m}$，而 $P(-1, 2m)$ 与 $F(1, 0)$ 连线的斜率 $k_{PF} = \frac{2m - 0}{-1 - 1} = -m$，故 $k_{PF}\cdot k_{AB} = (-m)\cdot\frac{1}{m} = -1$，即 \textbf{$PF \perp AB$} 恒成立！
+  \end{itemize}
+  \item \textbf{逆命题证明（同构方程法）}：设准线上的动点为 $P(-1, t)$（$t \in \mathbb{R}$），切点为 $A(x_1, y_1), B(x_2, y_2)$。\\
+  由探究题 4 知切线 $PA: y_1 y = 2(x + x_1)$，切线 $PB: y_2 y = 2(x + x_2)$。\\
+  因为两切线均经过点 $P(-1, t)$，将 $P(-1, t)$ 代入两式得：
+  \[
+    \begin{cases}
+      t y_1 = 2(-1 + x_1) \implies 2x_1 - t y_1 - 2 = 0, \\
+      t y_2 = 2(-1 + x_2) \implies 2x_2 - t y_2 - 2 = 0.
+    \end{cases}
+  \]
+  这说明相异两点 $A(x_1, y_1)$ 与 $B(x_2, y_2)$ 的坐标同时满足同一个二元一次方程 $2x - ty - 2 = 0$！由两点确定唯一直线知，切点弦 $AB$ 的方程必为：
+  \[
+    2x - ty - 2 = 0 \iff 2(x - 1) - ty = 0.
+  \]
+  令 $\begin{cases} x - 1 = 0 \\ y = 0 \end{cases}$，得 $x = 1,\ y = 0$ 与参数 $t$ 无关，故切点弦 $AB$ \textbf{恒过定点 $F(1, 0)$（即抛物线的焦点）}！
+\end{enumerate}
+
+\subsection{第三关完整解析：水平割补与面积最值}
+
+\subsubsection*{【探究题 7 与探究题 8 解析】（水平割补导出三次方公式）}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,scale=1.0]
+  \draw[->,thick,black!75] (-1.8,0) -- (3.2,0) node[below right] {$x$};
+  \draw[->,thick,black!75] (0,-2.1) -- (0,2.9) node[above left] {$y$};
+  \draw[dashed,gdteal,thick] (-1,-2.0) -- (-1,2.7) node[above,font=\small] {$x=-1$};
+  \draw[very thick,gdblue,domain=-1.95:2.65,samples=80] plot ({0.25*\x*\x},{\x});
+  \coordinate (A) at (1.5625,2.5);
+  \coordinate (B) at (0.64,-1.6);
+  \coordinate (P) at (-1,0.45);
+  \coordinate (M) at (1.10125,0.45);
+  \fill[gdamber!12] (P) -- (A) -- (B) -- cycle;
+  \draw[thick,black!85] (A) -- (B);
+  \draw[thick,gdamber!90!black] (P) -- (A);
+  \draw[thick,gdamber!90!black] (P) -- (B);
+  \draw[very thick,red!75!black,dashed] (P) -- (M) node[midway,above,font=\footnotesize] {$PM \parallel x\text{轴}$};
+  \fill[black] (1,0) circle (1.6pt) node[below right,font=\footnotesize] {$F$};
+  \fill[gdblue] (A) circle (2pt) node[right,font=\small] {$A(x_1,y_1)$};
+  \fill[gdblue] (B) circle (2pt) node[right,font=\small] {$B(x_2,y_2)$};
+  \fill[gdamber!90!black] (P) circle (2pt) node[left,font=\small] {$P(x_P,y_P)$};
+  \fill[red!75!black] (M) circle (2pt) node[right,font=\small] {$M(x_M,y_M)$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{完整推导}：
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{（探究题 7）} 弦 $AB$ 中点 $M$ 的横坐标为 $x_M = \frac{x_1 + x_2}{2} = \frac{y_1^2 + y_2^2}{4p}$，而顶点 $P$ 的横坐标为 $x_P = \frac{y_1 y_2}{2p}$。作差配方得：
+  \[
+    x_M - x_P = \frac{y_1^2 + y_2^2}{4p} - \frac{2y_1 y_2}{4p} = \frac{(y_1 - y_2)^2}{4p} > 0.
+  \]
+  故点 $M$ 恒在点 $P$ 的右侧，水平中位割线长度为 $|PM| = \dfrac{(y_1 - y_2)^2}{4p}$。
+  \item \textbf{（探究题 8）} 因为 $y_P = y_M$，水平线段 $PM$ 将 $\triangle PAB$ 割成公共底为 $|PM|$ 的上下两个三角形：
+  \[
+    S_{\triangle PAB} = S_{\triangle PAM} + S_{\triangle PBM}
+    = \frac{1}{2}|PM|\cdot|y_1 - y_M| + \frac{1}{2}|PM|\cdot|y_M - y_2|
+    = \frac{1}{2}|PM|\cdot|y_1 - y_2| = \frac{|y_1 - y_2|^3}{8p}.
+  \]
+  特化到标本 $y^2 = 4x$（$p = 2$）时，$S_{\triangle PAB} = \dfrac{|y_1 - y_2|^3}{16}$。
+  \begin{itemize}[leftmargin=2em,itemsep=0.2em]
+    \item 复核探究题 1：$|y_1 - y_2| = |2 - (-2)| = 4 \implies S_1 = \frac{4^3}{16} = 4$，秒中！
+    \item 复核探究题 2：$|y_1 - y_2| = \sqrt{(y_1 + y_2)^2 - 4y_1 y_2} = \sqrt{16 + 16} = 4\sqrt{2} \implies S_2 = \frac{(4\sqrt{2})^3}{16} = \frac{128\sqrt{2}}{16} = 8\sqrt{2}$，分毫不差！
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection*{【探究题 9 解析】（焦点阿基米德三角形面积最值）}
+当焦点弦 $AB: x = my + 1$ 与 $y^2 = 4x$ 联立得 $y^2 - 4my - 4 = 0$ 时，有：
+\[
+  |y_1 - y_2| = \sqrt{(y_1 + y_2)^2 - 4y_1 y_2} = \sqrt{16m^2 + 16} = 4\sqrt{m^2 + 1} = \frac{4}{\sin\theta}.
+\]
+代入面积通式得：
+\[
+  S_{\triangle PAB} = \frac{\bigl(4\sqrt{m^2 + 1}\bigr)^3}{16} = 4(m^2 + 1)^{\frac{3}{2}} = \frac{4}{\sin^3\theta}.
+\]
+因为 $m^2 \ge 0$（等价于 $0 < \sin\theta \le 1$），所以 $S_{\triangle PAB} \ge 4\times (0 + 1)^{\frac{3}{2}} = 4$，当且仅当 $m = 0$（即 $\theta = \frac{\pi}{2}$，焦点弦垂直于 $x$ 轴，方程为 $x = 1$）时，面积取得最小值 $4$。
+
+\begin{eureka}{【顿悟时刻 2】为什么它叫“阿基米德三角形”？}
+若用微积分计算弦 $AB$ 与抛物线弧围成的封闭弓形面积，可得 $S_{\text{弓形}} = \int_{y_2}^{y_1}\left(\frac{y_1+y_2}{2p}y - \frac{y_1 y_2}{2p} - \frac{y^2}{2p}\right)\mathrm{d}y = \frac{|y_1 - y_2|^3}{12p} = \frac{2}{3}S_{\triangle PAB}$！两千多年前阿基米德正是利用穷竭法证明了“抛物线弓形面积恒等于外切阿基米德三角形面积的 $\frac{2}{3}$”。
+\end{eureka}
+
+\subsection{第四关完整解析：考场草稿秒杀与答题卡满分示范}
+
+\subsubsection*{【探究题 10 解析】（考场草稿纸 $10$ 秒极速锁死靶心）}
+\begin{itemize}[leftmargin=2em,itemsep=0.25em]
+  \item \textbf{锁死定点 $Q$}：已知 $x_P = -2$，由坐标通式 $x_P = \frac{y_1 y_2}{4} = -2 \implies y_1 y_2 = -8$。设弦 $AB: x = my + x_Q$ 代入 $y^2 = 4x$ 得 $y^2 - 4my - 4x_Q = 0$，对比 $y_1 y_2 = -4x_Q = -8 \implies x_Q = 2$！故直线 $AB$ 恒过定点 \textbf{$Q(2, 0)$}！
+  \item \textbf{锁死面积最值}：由 $y^2 - 4my - 8 = 0$ 得 $|y_1 - y_2| = \sqrt{16m^2 + 32} = 4\sqrt{m^2 + 2}$，代入 $S_{\triangle PAB} = \frac{|y_1 - y_2|^3}{16} = 4(m^2 + 2)^{\frac{3}{2}} \ge 4\times 2^{\frac{3}{2}} = \mathbf{8\sqrt{2}}$（当 $m = 0$ 即 $AB: x = 2$ 时取等）！
+\end{itemize}
+
+\subsubsection*{【探究题 11 解析】（广东新高考 I 卷答题卡无痕满分书写模板）}
+\begin{guidebox}{【答题卡规范示范】零超纲术语 $\cdot$ 采分点全覆盖}
+\textbf{解：}（1）设切点 $A(x_1, y_1),\ B(x_2, y_2)$（$y_1 \neq y_2$），动点 $P(-2, t)$（$t \in \mathbb{R}$）。\\
+由于过点 $A$ 的切线不平行于 $x$ 轴，设切线 $PA$ 的方程为 $x - x_1 = k(y - y_1)$，联立 $\begin{cases} x = ky + x_1 - k y_1 \\ y^2 = 4x \end{cases}$ 消去 $x$ 得：
+\[
+  y^2 - 4ky + 4k y_1 - 4x_1 = 0.
+\]
+因为点 $A$ 在抛物线 $C$ 上，有 $4x_1 = y_1^2$。由直线 $PA$ 与抛物线相切知判别式 $\Delta = 0$，即：
+\[
+  \Delta = 16k^2 - 4(4k y_1 - y_1^2) = 4(2k - y_1)^2 = 0 \implies k = \frac{y_1}{2}.
+\]
+代回切线方程得 $x - x_1 = \frac{y_1}{2}(y - y_1)$，结合 $y_1^2 = 4x_1$ 化简得切线 $PA$ 的方程为 $y_1 y = 2(x + x_1)$。\\
+同理可得切线 $PB$ 的方程为 $y_2 y = 2(x + x_2)$。\\
+因为切线 $PA, PB$ 均经过点 $P(-2, t)$，故有：
+\[
+  \begin{cases}
+    t y_1 = 2(-2 + x_1) \implies 2x_1 - t y_1 - 4 = 0, \\
+    t y_2 = 2(-2 + x_2) \implies 2x_2 - t y_2 - 4 = 0.
+  \end{cases}
+\]
+由此可知点 $A(x_1, y_1), B(x_2, y_2)$ 均在直线 $2x - ty - 4 = 0$ 上，故直线 $AB$ 的方程为 $x = \frac{t}{2}y + 2$。\\
+令 $y = 0$，恒有 $x = 2$，所以直线 $AB$ 恒过定点 $Q(2, 0)$。
+
+\medskip
+（2）记 $m = \frac{t}{2} \in \mathbb{R}$，则直线 $AB$ 的方程为 $x = my + 2$，此时点 $P$ 的坐标为 $P(-2, 2m)$。\\
+将 $x = my + 2$ 代入 $y^2 = 4x$，得 $y^2 - 4my - 8 = 0$，其判别式 $\Delta' = 16m^2 + 32 > 0$ 恒成立。\\
+由韦达定理得 $y_1 + y_2 = 4m,\ y_1 y_2 = -8$，故：
+\[
+  |y_1 - y_2| = \sqrt{(y_1 + y_2)^2 - 4y_1 y_2} = \sqrt{16m^2 + 32} = 4\sqrt{m^2 + 2}.
+\]
+设弦 $AB$ 的中点为 $M(x_M, y_M)$，则 $y_M = \frac{y_1 + y_2}{2} = 2m = y_P$，且：
+\[
+  x_M = m y_M + 2 = 2m^2 + 2.
+\]
+因为 $y_M = y_P$，线段 $PM$ 平行于 $x$ 轴，且 $|PM| = x_M - x_P = (2m^2 + 2) - (-2) = 2(m^2 + 2)$。\\
+因此 $\triangle PAB$ 的面积为：
+\[
+  S_{\triangle PAB} = \frac{1}{2}|PM|\cdot|y_1 - y_2| = \frac{1}{2} \times 2(m^2 + 2) \times 4\sqrt{m^2 + 2} = 4(m^2 + 2)^{\frac{3}{2}}.
+\]
+因为 $m^2 \ge 0$，所以当且仅当 $m = 0$（即 $t = 0$，点 $P$ 为 $(-2, 0)$，直线 $AB$ 为 $x = 2$）时，$S_{\triangle PAB}$ 取得最小值 $4\times 2^{\frac{3}{2}} = 8\sqrt{2}$。
+\end{guidebox}
+
+\end{document}

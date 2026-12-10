@@ -1,0 +1,277 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small 广东新高考高二化学详尽讲义 $\cdot$ 人教版选择性必修二第二章第2节}
+\rhead{\small VSEPR 模型、杂化轨道与高考键角比较全攻略}
+\cfoot{\small 第 \thepage\ 页}
+
+\definecolor{chemblue}{RGB}{20,68,136}
+\definecolor{softchem}{RGB}{240,246,254}
+\definecolor{chemred}{RGB}{168,36,36}
+\definecolor{softred}{RGB}{254,242,242}
+\definecolor{chemgreen}{RGB}{22,110,62}
+\definecolor{softgreen}{RGB}{240,251,244}
+
+\newtcolorbox{chembox}[1]{
+  colback=softchem,
+  colframe=chemblue,
+  fonttitle=\bfseries,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=6pt,right=6pt,top=5pt,bottom=5pt
+}
+
+\newtcolorbox{warnbox}[1]{
+  colback=softred,
+  colframe=chemred,
+  fonttitle=\bfseries,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=6pt,right=6pt,top=5pt,bottom=5pt
+}
+
+\newtcolorbox{rubricbox}[1]{
+  colback=softgreen,
+  colframe=chemgreen,
+  fonttitle=\bfseries,
+  title=#1,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=6pt,right=6pt,top=5pt,bottom=5pt
+}
+
+\title{\vspace{-1.2cm}\textbf{分子的空间结构：VSEPR 模型、杂化轨道理论与\\高考键角比较全攻略详尽讲义（附随堂练习与采分细则）}}
+\author{广东高二化学深度教研组 $\cdot$ 平实叙述与配图完整版详尽讲义}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\section{价层电子对互斥理论（VSEPR）的物理来源与全家桶精算}
+
+为什么同为三原子分子，$\text{CO}_2$ 是笔直的直线形（键角 $180^\circ$），而 $\text{H}_2\text{O}$ 和 $\text{SO}_2$ 却是弯曲的 V 形？1940年西奇威克与鲍林提出、后经吉莱斯皮完善的\textbf{价层电子对互斥理论（Valence Shell Electron Pair Repulsion，简称 VSEPR 理论）}给出了极其直观的静电学解释：分子或离子的空间立体构型，取决于中心原子周围的\textbf{所有价层电子对}（包括已用于形成共价键的\textbf{成键电子对}和未参与成键的\textbf{孤电子对}）在三维空间中的相互排斥作用。由于电子均带负电荷，这些价层电子对在球面上会自发远离彼此，直到相互之间的库仑排斥力达到最小、体系总能量最低为止。
+
+为了在考场上用 5 秒钟精准算出任意分子或离子中心原子的价层电子对总数 $n$（又称价层电子对数 $\text{VP}$），人教版选择性必修二教材给出了如下核心计算公式：
+\[
+  n = \text{中心原子}\sigma\text{键电子对数} + \text{中心原子孤电子对数} = \sigma + \frac{1}{2}(a - x b)
+\]
+很多同学背下了这个公式，却在复杂微粒中频频代错，原因在于没有真正搞懂公式里每一项的物理账本：
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt]
+  \item \textbf{为什么第一项只算 $\sigma$ 键电子对数，而完全不把 $\pi$ 键电子对算进去？} 因为在共价双键（$1\sigma + 1\pi$）或三键（$1\sigma + 2\pi$）中，$\pi$ 键的电子云总是依附在两个原子核连线（即 $\sigma$ 键轴线）的上下或前后两侧。也就是说，无论是单键、双键还是三键，连接中心原子与某一个配位原子的所有共用电子对，在三维空间中都捆绑在\textbf{同一个空间取向}上！因此在决定空间需要开辟几个伸展方向时，一个双键或一个三键只占据 $1$ 个空间方向，故第一项严格等于与中心原子直接相连的配位原子个数（即 $\sigma$ 键数）。
+  \item \textbf{为什么孤电子对数公式 $\frac{1}{2}(a - xb)$ 要这样扣减？} 这里 $a$ 代表中心原子的价电子数（对于主族元素等于其最外层电子数）；对于带电荷的离子，我们约定把外加电荷全部算在中心原子头上——\textbf{阴离子得到电子，故 $a =$ 最外层电子数 $+$ 电荷绝对值；阳离子失去电子，故 $a =$ 最外层电子数 $-$ 电荷绝对值}。而 $x$ 是与中心原子相连的配位原子个数，$b$ 则是每个配位原子达到 8 电子稳定结构（氢原子为 2 电子稳定结构）\textbf{还需要由中心原子提供的电子数}（即 $b = 8 - \text{配位原子最外层电子数}$；对于 $\text{H}$ 以及卤素 $\text{F, Cl, Br, I}$，均差 1 个电子，故 $b = 1$；对于氧族 $\text{O, S}$ 均差 2 个电子，故 $b = 2$；对于氮族 $\text{N}$ 则 $b = 3$）。中心原子原有的价电子数 $a$ 减去分配给 $x$ 个配位原子成键所需的电子总数 $xb$，剩下的未成键电子再两两配成一对（乘以 $\frac{1}{2}$），就得到了中心原子头顶上的孤电子对数（注意到这里双键中的 $\pi$ 键电子已经在 $xb$ 中被氧原子等以 $b=2$ 的方式一并扣除了，这再次印证了 $\pi$ 键绝不能重复计算）。
+\end{enumerate}
+
+\begin{warnbox}{【高考第一道生死红线】“VSEPR 模型名称” $\neq$ “分子或离子的空间结构名称”！}
+在广东高考化学结构填空题中，审题时必须用笔圈出题目问的究竟是\textbf{“VSEPR模型（价层电子对空间构型）”}还是\textbf{“分子/离子的空间结构（立体构型）”}：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \textbf{VSEPR 模型}：把中心原子周围的\textbf{$\sigma$ 键电子对和孤电子对全部画出来}所连成的几何多面体（只由总对数 $n = 2, 3, 4$ 唯一决定，依次为\textbf{直线形、平面三角形、四面体形}）；
+  \item \textbf{分子/离子的真实空间结构}：在 VSEPR 模型的基础上，\textbf{略去（遮住）看不见的孤电子对}，仅由原子核实体的相对位置构成的几何形状！一旦中心原子含有孤电子对（孤电子对数 $\ge 1$），两者的名称就绝不相同（例如 $\text{NH}_3$ 的 VSEPR 模型是\textbf{四面体形}，而其分子空间结构是\textbf{三角锥形}；若把 $\text{NH}_3$ 的空间结构答成“四面体形”，该空直接判 $0$ 分！）。
+\end{itemize}
+\end{warnbox}
+
+我们将广东高考出现频率最高的 11 种核心分子与离子的计算过程与构型对比完整汇总于表 1：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c c c c l >{\bfseries}l c}
+\toprule
+微粒符号 & $\sigma$键数 & $\frac{1}{2}(a-xb)$ 精算 & 孤对数 & 总对数 $n$ & VSEPR模型名称 & 真实空间结构名称 & 中心杂化 \\
+\midrule
+$\text{CO}_2$ & $2$ & $\frac{1}{2}(4 - 2\times 2) = 0$ & $0$ & $2$ & 直线形 & 直线形 & $sp$ \\
+$\text{SO}_2$ & $2$ & $\frac{1}{2}(6 - 2\times 2) = 1$ & $1$ & $3$ & 平面三角形 & V形（或角形） & $sp^2$ \\
+$\text{NO}_2^-$ & $2$ & $\frac{1}{2}(5+1 - 2\times 2) = 1$ & $1$ & $3$ & 平面三角形 & V形（或角形） & $sp^2$ \\
+$\text{SO}_3$ & $3$ & $\frac{1}{2}(6 - 3\times 2) = 0$ & $0$ & $3$ & 平面三角形 & 平面正三角形 & $sp^2$ \\
+$\text{NO}_3^-$ & $3$ & $\frac{1}{2}(5+1 - 3\times 2) = 0$ & $0$ & $3$ & 平面三角形 & 平面正三角形 & $sp^2$ \\
+$\text{NH}_4^+$ & $4$ & $\frac{1}{2}(5-1 - 4\times 1) = 0$ & $0$ & $4$ & 四面体形（正四面体） & 正四面体形 & $sp^3$ \\
+$\text{SO}_4^{2-}$ & $4$ & $\frac{1}{2}(6+2 - 4\times 2) = 0$ & $0$ & $4$ & 四面体形（正四面体） & 正四面体形 & $sp^3$ \\
+$\text{NH}_3$ & $3$ & $\frac{1}{2}(5 - 3\times 1) = 1$ & $1$ & $4$ & 四面体形 & 三角锥形 & $sp^3$ \\
+$\text{H}_3\text{O}^+$ & $3$ & $\frac{1}{2}(6-1 - 3\times 1) = 1$ & $1$ & $4$ & 四面体形 & 三角锥形 & $sp^3$ \\
+$\text{SO}_3^{2-}$ & $3$ & $\frac{1}{2}(6+2 - 3\times 2) = 1$ & $1$ & $4$ & 四面体形 & 三角锥形 & $sp^3$ \\
+$\text{H}_2\text{O}$ & $2$ & $\frac{1}{2}(6 - 2\times 1) = 2$ & $2$ & $4$ & 四面体形 & V形（或角形） & $sp^3$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{杂化轨道理论与大 $\pi$ 键（离域 $\pi$ 键 $\Pi_n^m$）、有机共轭速判}
+
+如果说 VSEPR 理论是从静电排斥的宏观结果来预测分子形状，那么鲍林提出的\textbf{杂化轨道理论（Hybrid Orbital Theory）}则是从量子力学原子轨道重组的角度解释了共价键的键角来源。中心原子在成键时，能量相近的价层 $s$ 轨道与 $p$ 轨道发生线性组合（混杂），重新分配能量和空间方向，形成一组能量完全相等、成键能力更强的\textbf{杂化轨道}。需要牢记一条黄金对应法则：\textbf{中心原子的杂化轨道总数，严格等于其价层电子对总数 $n = \sigma + \text{孤对电子数}$}（因为每一条杂化轨道要么用来与配位原子头碰头重叠形成 $\sigma$ 键，要么用来容纳中心原子自己的孤电子对，而未参与杂化的纯 $p$ 轨道则用来肩并肩重叠形成 $\pi$ 键）：
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item 当 $n = 2$ 时，由 $1$ 个 $s$ 轨道和 $1$ 个 $p$ 轨道杂化形成 $2$ 条夹角为 $180^\circ$ 的 **$sp$ 杂化轨道**（余下 $2$ 个未杂化 $p$ 轨道）；
+  \item 当 $n = 3$ 时，由 $1$ 个 $s$ 轨道和 $2$ 个 $p$ 轨道杂化形成 $3$ 条夹角为 $120^\circ$ 的 **$sp^2$ 杂化轨道**（余下 $1$ 个垂直于平面的未杂化 $p$ 轨道）；
+  \item 当 $n = 4$ 时，由 $1$ 个 $s$ 轨道和 $3$ 个 $p$ 轨道全部杂化形成 $4$ 条指向四面体顶点的 **$sp^3$ 杂化轨道**（无剩余 $p$ 轨道）。
+\end{itemize}
+
+当一个平面型分子或离子（中心原子及配位原子均采取 $sp^2$ 或 $sp$ 杂化）中，有 $n$ 个原子各自拿出一根\textbf{垂直于分子平面的未杂化 $p$ 轨道}肩并肩平行重叠，并共同容纳 $m$ 个电子时，就形成了多中心离域大 $\pi$ 键，记作 **$\Pi_n^m$**。在广东高考中，判断 $\Pi_n^m$ 的下标 $n$ 和上标 $m$ 有一套百试不爽的“扣减总账法”：下标 $n$ 直接等于参与共平面共轭的原子总数；上标 $m$（大 $\pi$ 键电子总数）等于\textbf{这 $n$ 个原子的价电子总数（加上阴离子电荷或减去阳离子电荷）$-$ 所有 $\sigma$ 键占用的电子数（每个 $\sigma$ 键 2 个电子）$-$ 所有定域在平面杂化轨道内的孤对电子总数}！例如：
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{苯（$\text{C}_6\text{H}_6$）}：$6$ 个碳原子均为 $sp^2$ 杂化，每个碳原子剩余 $1$ 个垂直平面的 $p$ 轨道且内含 $1$ 个未成对电子，故形成 **$\Pi_6^6$**；
+  \item \textbf{二氧化硫（$\text{SO}_2$）或臭氧（$\text{O}_3$）}：$3$ 个原子共平面（$n=3$），价电子总数 $= 3\times 6 = 18$；分子中有 $2$ 根 $\sigma$ 键（占 $4$ 个电子）；中心 $\text{S}$ 原子在平面 $sp^2$ 轨道内有 $1$ 对孤电子对（$2$ 个电子），两端每个端位 $\text{O}$ 原子在平面内各有 $2$ 对孤电子对（共 $2\times 4 = 8$ 个电子），故垂直于平面进入大 $\pi$ 键的电子数 $m = 18 - 4 - 2 - 8 = 4$，即形成 **$\Pi_3^4$**；
+  \item \textbf{硝酸根离子（$\text{NO}_3^-$）或碳酸根（$\text{CO}_3^{2-}$）}：$4$ 个原子共平面（$n=4$），总价电子数 $= 5 + 3\times 6 + 1 = 24$；减去 $3$ 根 $\sigma$ 键（$6$ 个电子）和 $3$ 个端位氧原子平面内的各 $2$ 对孤电子对（$3\times 4 = 12$ 个电子），中心 $\text{N}$ 无孤对电子，得 $m = 24 - 6 - 12 = 6$，即形成 **$\Pi_4^6$**。
+\end{itemize}
+
+\begin{chembox}{【高阶考点排雷】有机分子中“孤对电子参与大 $\pi$ 共轭导致 $sp^3 \rightarrow sp^2$”的特例}
+在常规有机分子中，饱和碳、醇羟基氧（$-\text{OH}$）、脂肪胺氮（$\text{R-NH}_2$）均采取 $sp^3$ 杂化；双键碳、羰基氧采取 $sp^2$ 杂化；三键碳、腈基氮（$-\text{C}\equiv\text{N}$）采取 $sp$ 杂化。
+\textbf{但必须高度警惕以下三大高考压轴特例}：在\textbf{酰胺基（$-\text{CONH}_2$）、苯胺（$\text{C}_6\text{H}_5\text{NH}_2$）、吡咯（五元含氮芳杂环）以及苯酚（$\text{C}_6\text{H}_5\text{OH}$）}中，虽然 $\text{N}$ 或 $\text{O}$ 原子周围全部是单键（按常规公式算 $n = 3 + 1 = 4$ 似乎是 $sp^3$），但由于它们直接连接在碳氧双键或苯环旁边，为了降低体系总能量，\textbf{$\text{N}$ 或 $\text{O}$ 原子会主动把自己的那一对孤对电子放进未杂化的纯 $p$ 轨道中，以便与旁边的 $\pi$ 键平行重叠形成大 $\pi$ 键（如酰胺中的 $\Pi_3^4$、吡咯中的 $\Pi_5^6$）}！因此，这里的 $\text{N}$ 原子（如酰胺氮、吡咯氮）实际采取的是 **$sp^2$ 杂化**而非 $sp^3$ 杂化，且该孤对电子因卷入共轭大 $\pi$ 键而很难再结合外来的 $\text{H}^+$，导致\textbf{酰胺和吡咯的碱性远弱于普通脂肪胺}！
+\end{chembox}
+
+\section{广东高考结构大题必考长句问答：键角大小比较的四级判据链}
+
+在广东高考化学第 18 题（物质结构与性质综合大题）中，几乎每年都会有一道 2~3 分的长句说理题：“比较微粒 A 与微粒 B 的键角大小，并从结构角度说明原因”。无数同学明明知道谁大谁小，却因为说理逻辑断层或漏掉关键采分词而痛失分数。攻克所有键角比较题，只需严格按顺序检索以下\textbf{四级递进判据链}：
+
+\paragraph{第一级判据：先看中心原子的杂化轨道类型是否不同。}
+若两个微粒的中心原子杂化类型不同，则直接由杂化轨道的固有空间夹角决定：
+\[
+  sp\text{ 杂化（直线形，}180^\circ\text{）} > sp^2\text{ 杂化（平面三角形，约 }120^\circ\text{）} > sp^3\text{ 杂化（四面体形，约 }109^\circ 28'\text{）}.
+\]
+例如比较 $\text{CO}_2$、$\text{BF}_3$（或 $\text{SO}_3$）与 $\text{CH}_4$ 的键角：由于中心原子依次采取 $sp$、$sp^2$、$sp^3$ 杂化，故键角 $\text{CO}_2 (180^\circ) > \text{BF}_3 (120^\circ) > \text{CH}_4 (109^\circ 28')$。同理，比较 $\text{NO}_2^+$、$\text{NO}_3^-$ 与 $\text{NO}_2^-$ 时，$\text{NO}_2^+$ 为 $sp$ 杂化（$180^\circ$）最大。
+
+\paragraph{第二级判据：当杂化类型相同时，比中心原子的孤电子对数（孤对越多，键角越小）。}
+为什么同样是 $sp^3$ 杂化，$\text{CH}_4$ 的键角是标准的 $109^\circ 28'$，$\text{NH}_3$ 被压缩到了 $107^\circ$，而 $\text{H}_2\text{O}$ 更是被进一步压缩到了 $105^\circ$？物理根源在于：成键电子对同时受到中心原子核和配位原子核的双重吸引，电子云被拉长、拉细；而\textbf{孤电子对只受中心原子一个原子核的束缚，在中心原子附近占据的空间体积要肥大得多}！因此，不同类型电子对之间的静电排斥力大小严格遵循：
+\[
+  \text{孤电子对}-\text{孤电子对（孤-孤排斥）} > \text{孤电子对}-\text{成键电子对（孤-成排斥）} > \text{成键电子对}-\text{成键电子对（成-成排斥）}.
+\]
+中心原子上的孤电子对数越多，肥大的孤电子对就越把原本属于成键电子对的夹角往一块儿挤压，从而导致\textbf{孤电子对数越多，成键电子对之间的键角越小}！这一压缩过程可由下图 1 直观呈现：
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95,>=Stealth]
+  % Panel 1: CH4 (0 lone pairs)
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,chemblue] at (0,2.4) {(a) $\text{CH}_4$ / $\text{NH}_4^+$ (0对孤电子对)};
+    \node[circle,draw=chemblue,fill=softchem,thick,inner sep=3pt,font=\bfseries] (C) at (0,0) {C};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (H1) at (0,1.55) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (H2) at (-1.35,-0.95) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (H3) at (1.35,-0.95) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (H4) at (0.35,-0.45) {H};
+    \draw[very thick] (C) -- (H1);
+    \draw[very thick] (C) -- (H2);
+    \draw[very thick] (C) -- (H3);
+    \draw[thick,dashed] (C) -- (H4);
+    \draw[->,chemgreen,thick] (-0.55,-0.38) arc (215:325:0.68);
+    \node[chemgreen,font=\footnotesize\bfseries] at (0,-1.45) {键角 $= 109^\circ 28'$（正四面体）};
+  \end{scope}
+
+  % Panel 2: NH3 (1 lone pair)
+  \begin{scope}[shift={(5.3,0)}]
+    \node[font=\small\bfseries,chemblue] at (0,2.4) {(b) $\text{NH}_3$ / $\text{H}_3\text{O}^+$ (1对孤电子对)};
+    % Lone pair lobe at top
+    \draw[fill=softred,draw=chemred,thick] (0,0.2) .. controls (-0.65,1.8) and (0.65,1.8) .. (0,0.2);
+    \fill[chemred] (-0.12,1.15) circle (1.8pt);
+    \fill[chemred] (0.12,1.15) circle (1.8pt);
+    \node[above,chemred,font=\scriptsize\bfseries] at (0,1.5) {1对孤电子对};
+    \node[circle,draw=chemblue,fill=softchem,thick,inner sep=3pt,font=\bfseries] (N) at (0,0) {N};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (NH2) at (-1.15,-1.05) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (NH3) at (1.15,-1.05) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (NH4) at (0.28,-0.55) {H};
+    \draw[very thick] (N) -- (NH2);
+    \draw[very thick] (N) -- (NH3);
+    \draw[thick,dashed] (N) -- (NH4);
+    % Repulsion arrows
+    \draw[->,chemred,thick] (-0.38,0.85) to[bend right=25] (-0.75,-0.45);
+    \draw[->,chemred,thick] (0.38,0.85) to[bend left=25] (0.75,-0.45);
+    \node[chemred,font=\footnotesize\bfseries] at (0,-1.45) {受挤压：键角 $= 107^\circ$（三角锥形）};
+  \end{scope}
+
+  % Panel 3: H2O (2 lone pairs)
+  \begin{scope}[shift={(10.6,0)}]
+    \node[font=\small\bfseries,chemblue] at (0,2.4) {(c) $\text{H}_2\text{O}$ (2对孤电子对)};
+    % Two lone pair lobes at top-left and top-right
+    \draw[fill=softred,draw=chemred,thick,rotate=32] (0,0.15) .. controls (-0.55,1.65) and (0.55,1.65) .. (0,0.15);
+    \draw[fill=softred,draw=chemred,thick,rotate=-32] (0,0.15) .. controls (-0.55,1.65) and (0.55,1.65) .. (0,0.15);
+    \fill[chemred] (-0.65,0.95) circle (1.8pt); \fill[chemred] (-0.48,1.08) circle (1.8pt);
+    \fill[chemred] (0.65,0.95) circle (1.8pt); \fill[chemred] (0.48,1.08) circle (1.8pt);
+    \node[above,chemred,font=\scriptsize\bfseries] at (0,1.45) {2对孤电子对强力挤压};
+    \node[circle,draw=chemblue,fill=softchem,thick,inner sep=3pt,font=\bfseries] (O) at (0,0) {O};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (OH1) at (-0.95,-1.1) {H};
+    \node[circle,draw=black,fill=gray!15,inner sep=2pt,font=\small] (OH2) at (0.95,-1.1) {H};
+    \draw[very thick] (O) -- (OH1);
+    \draw[very thick] (O) -- (OH2);
+    \draw[->,chemred,thick] (-0.65,0.55) to[bend right=25] (-0.65,-0.55);
+    \draw[->,chemred,thick] (0.65,0.55) to[bend left=25] (0.65,-0.55);
+    \node[chemred,font=\footnotesize\bfseries] at (0,-1.45) {双重挤压：键角 $= 105^\circ$（V形）};
+  \end{scope}
+  \node[below,font=\footnotesize] at (5.3,-1.85) {图 1：同为 $sp^3$ 杂化（四面体 VSEPR 模型）下含 $0, 1, 2$ 对孤电子对时的真实空间结构与键角递减机制};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{第三级判据：当杂化类型和孤电子对数均相同时，比中心原子或配位原子的电负性（成键电子云偏向谁，谁周围的排斥力就变大！）。}
+这是广东高考区分高分考生的王牌考点！当两个分子（如 $\text{NH}_3$ 与 $\text{PH}_3$，或 $\text{NH}_3$ 与 $\text{NF}_3$）中心原子均为 $sp^3$ 杂化且均含 $1$ 对孤电子对时，为什么仍有显著的键角差异？我们只需盯住\textbf{“成键电子对（共用电子云）究竟是向中心原子聚拢，还是被配位原子抽走”}这一条铁律：
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt]
+  \item \textbf{配位原子相同，比较中心原子电负性（如 $\text{NH}_3 > \text{PH}_3$，或 $\text{H}_2\text{O} > \text{H}_2\text{S}$）}：
+  $\text{NH}_3$ 与 $\text{PH}_3$ 的中心原子 $\text{N}$ 和 $\text{P}$ 均为 $sp^3$ 杂化且均含 $1$ 对孤电子对。因为\textbf{中心原子电负性 $\text{N} > \text{P}$}（且原子半径 $\text{N} < \text{P}$），$\text{N}$ 原子对 $\text{N-H}$ 成键电子对的吸引能力强于 $\text{P}$ 对 $\text{P-H}$ 成键电子对的吸引能力，使得 $\text{NH}_3$ 中的\textbf{成键电子对更靠近中心原子 $\text{N}$}，中心原子周围的成键电子云密度更大，\textbf{成键电子对之间的排斥力更强}，从而把键角撑开得更大，故键角 $\text{NH}_3 (107^\circ) > \text{PH}_3 (93.6^\circ)$！
+  \item \textbf{中心原子相同，比较配位原子电负性（如 $\text{NH}_3 > \text{NF}_3$）}：
+  $\text{NH}_3$ 与 $\text{NF}_3$ 的中心原子均为 $\text{N}$（$sp^3$ 杂化，均含 $1$ 对孤电子对）。但看配位原子：\textbf{电负性 $\text{F} > \text{N} > \text{H}$}！在 $\text{NH}_3$ 中，成键电子对偏向中心原子 $\text{N}$；而在 $\text{NF}_3$ 中，强电负性的配位原子 $\text{F}$ 把 $\text{N-F}$ 键的\textbf{成键电子对强烈吸引向 $\text{F}$ 原子一侧（远离中心原子 $\text{N}$）}，导致中心原子 $\text{N}$ 周围的成键电子云密度大幅降低，\textbf{成键电子对之间的排斥力减小}（同时中心 $\text{N}$ 上的孤电子对更容易向下挤压成键电子对），故键角 $\text{NH}_3 (107^\circ) > \text{NF}_3 (102^\circ)$！
+\end{enumerate}
+
+\paragraph{第四级判据：同一分子内或同杂化无孤对时，双键的排斥力大于单键。}
+由于共价双键（$1\sigma + 1\pi$）含有 $4$ 个电子，其电子云密度显著高于只含 $2$ 个电子的共价单键，因此\textbf{双键对单键的排斥力 $>$ 单键对单键的排斥力}。典型案例如甲醛分子（$\text{HCHO}$）：中心 $\text{C}$ 原子采取 $sp^2$ 杂化且无孤电子对，但由于 $\text{C=O}$ 双键对 $\text{C-H}$ 单键的排斥力大于两个 $\text{C-H}$ 单键之间的排斥力，导致 $\text{HCHO}$ 分子中 $\angle \text{H-C-O} (\approx 121.8^\circ) > 120^\circ > \angle \text{H-C-H} (\approx 116.5^\circ)$。同理，在碳酰氯（$\text{COCl}_2$）中也有 $\angle \text{O-C-Cl} > \angle \text{Cl-C-Cl}$。
+
+\section{随堂练习与广东高考长句说理题标准采分模板}
+
+\subsection*{第一部分：基础与进阶随堂特训}
+\begin{enumerate}[label=\textbf{【练习 \arabic*】},leftmargin=3.2em,itemsep=6pt]
+  \item \textbf{（VSEPR 与空间结构红线填空）} 填写下列微粒的结构信息：
+  \begin{enumerate}[label=(\arabic*)]
+    \item $\text{SO}_3^{2-}$ 中中心 $\text{S}$ 原子的价层电子对数为\underline{\hspace{1.2cm}}，孤电子对数为\underline{\hspace{1.2cm}}，其 \textbf{VSEPR 模型名称}为\underline{\hspace{2.2cm}}，离子的\textbf{空间结构名称}为\underline{\hspace{2.2cm}}，$\text{S}$ 原子采取\underline{\hspace{1.2cm}}杂化。
+    \item 气态 $\text{SO}_3$ 分子的\textbf{空间结构名称}为\underline{\hspace{2.5cm}}，分子中的大 $\pi$ 键可表示为 $\Pi_n^m =$ \underline{\hspace{1.5cm}}；当 $\text{SO}_3$ 与 $\text{H}_2\text{O}$ 反应生成 $\text{H}_2\text{SO}_4$（即 $\text{SO}_4^{2-}$ 骨架）的过程中，中心 $\text{S}$ 原子的杂化方式由\underline{\hspace{1.2cm}}转变为\underline{\hspace{1.2cm}}。
+  \end{enumerate}
+
+  \item \textbf{（高考选择题综合排雷）} 下列说法\textbf{正确}的是（\hspace{1cm}）
+  \begin{enumerate}[label=\Alph*.]
+    \item $\text{NH}_3$ 和 $\text{H}_3\text{O}^+$ 的 VSEPR 模型均为三角锥形，中心原子均为 $sp^3$ 杂化
+    \item 乙酰胺（$\text{CH}_3\text{CONH}_2$）分子中所有碳原子和氮原子均采取 $sp^3$ 杂化
+    \item 键角大小顺序：$\text{NH}_4^+ > \text{NH}_3 > \text{NF}_3$，且 $\text{NO}_3^- > \text{NO}_2^-$
+    \item $\text{H}_2\text{O}$ 的沸点高于 $\text{H}_2\text{S}$，是因为 $\text{O}$ 的电负性大于 $\text{S}$，导致 $\text{H}_2\text{O}$ 的键角大于 $\text{H}_2\text{S}$
+  \end{enumerate}
+
+  \item \textbf{（广东高考大题长句说理三连击）} 请严格按照广东高考阅卷采分点要求，回答下列问题：
+  \begin{enumerate}[label=(\arabic*)]
+    \item 比较 $\text{NH}_4^+$、$\text{NH}_3$ 和 $\text{H}_2\text{O}$（或 $\text{NH}_2^-$）的键角大小，并从结构角度解释原因。
+    \item 已知 $\text{H}_2\text{O}$ 与 $\text{H}_2\text{S}$ 均为 V 形分子，但 $\text{H}_2\text{O}$ 的键角（$105^\circ$）显著大于 $\text{H}_2\text{S}$ 的键角（$92^\circ$），请解释原因。
+    \item 比较 $\text{AsCl}_3$ 与 $\text{AsF}_3$ 的键角大小，并说明理由。
+  \end{enumerate}
+\end{enumerate}
+
+\begin{rubricbox}{【参考答案与广东高考长句说理题标准采分模板】}
+\textbf{【练习 1 答案】}
+(1) $4$；$1$；\textbf{四面体形}（写“三角锥形”得0分）；\textbf{三角锥形}（写“四面体形”得0分）；$sp^3$。\\
+(2) \textbf{平面正三角形}（或平面三角形）；$\Pi_4^6$；$sp^2$；$sp^3$。
+
+\medskip
+\textbf{【练习 2 答案】C}
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=1pt]
+  \item \textbf{A 错}：$\text{NH}_3$ 和 $\text{H}_3\text{O}^+$ 的\textbf{空间结构}是三角锥形，但它们的 \textbf{VSEPR 模型是四面体形}！
+  \item \textbf{B 错}：乙酰胺中甲基碳为 $sp^3$ 杂化，但羰基碳以及参与 $\Pi_3^4$ 大 $\pi$ 键共轭的酰胺氮原子均为 **$sp^2$ 杂化**！
+  \item \textbf{C 对}：$\text{NH}_4^+$（$sp^3$，0孤对，$109^\circ 28'$）$> \text{NH}_3$（$sp^3$，1孤对，$107^\circ$）$> \text{NF}_3$（$sp^3$，1孤对，电负性 $\text{F}>\text{H}$ 拉走电子对，$102^\circ$）；$\text{NO}_3^-$（$sp^2$，0孤对，$120^\circ$）$> \text{NO}_2^-$（$sp^2$，1孤对，$<120^\circ$）。
+  \item \textbf{D 错}：$\text{H}_2\text{O}$ 沸点高于 $\text{H}_2\text{S}$ 是因为水分子间存在\textbf{氢键}，与键角大小无关（因果倒置陷阱）。
+\end{itemize}
+
+\medskip
+\textbf{【练习 3 广东高考长句说理题满分答题模板（考场直接套用）】}
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=4pt,topsep=2pt]
+  \item \textbf{【模板一：同杂化比孤电子对数】}\\
+  \textbf{满分答法}：键角大小为 $\text{NH}_4^+ > \text{NH}_3 > \text{H}_2\text{O}$（1分）。\\
+  \textbf{原因}：三者的中心原子均采取 \textbf{$sp^3$ 杂化}（0.5分），但中心原子的\textbf{孤电子对数依次为 $0, 1, 2$}（1分）；由于\textbf{孤电子对对成键电子对的排斥力大于成键电子对之间的排斥力}（或孤电子对数越多，对成键电子对的排斥作用越强），导致键角依次减小（0.5分）。
+
+  \item \textbf{【模板二：同杂化同孤对比中心原子电负性】}\\
+  \textbf{满分答法}：$\text{H}_2\text{O}$ 与 $\text{H}_2\text{S}$ 的中心原子 $\text{O}$ 和 $\text{S}$ 均为 \textbf{$sp^3$ 杂化且均含有 $2$ 对孤电子对}（1分）；因为\textbf{电负性 $\text{O} > \text{S}$}（且原子半径 $\text{O} < \text{S}$），$\text{H}_2\text{O}$ 中\textbf{成键电子对更靠近中心原子 $\text{O}$}（1分），导致\textbf{成键电子对之间的排斥力更大}，因此 $\text{H}_2\text{O}$ 的键角大于 $\text{H}_2\text{S}$（1分）。
+
+  \item \textbf{【模板三：同杂化同孤对比配位原子电负性】}\\
+  \textbf{满分答法}：键角 $\text{AsCl}_3 > \text{AsF}_3$（1分）。\\
+  \textbf{原因}：两者的中心原子 $\text{As}$ 均为 \textbf{$sp^3$ 杂化且均含 $1$ 对孤电子对}（0.5分）；因为配位原子的\textbf{电负性 $\text{F} > \text{Cl}$}，$\text{AsF}_3$ 中成键电子对更偏向配位原子 $\text{F}$（即\textbf{更远离中心原子 $\text{As}$}），使得中心原子周围\textbf{成键电子对之间的排斥力小于 $\text{AsCl}_3$}，故键角 $\text{AsCl}_3 > \text{AsF}_3$（1.5分）。
+\end{enumerate}
+\end{rubricbox}
+
+\end{document}
