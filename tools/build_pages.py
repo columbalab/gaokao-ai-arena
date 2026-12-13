@@ -424,220 +424,575 @@ def build_arena_page(
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>师生双盲评审台 · Gaokao-AI-Arena ({TEAM_NAME})</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>理科 AI 双盲评测 · {TEAM_NAME}</title>
 {FRONTEND_LIBS_HEAD}
 <script src="./db_config.js"></script>
 <style>
-{SHARED_NAV_CSS}
-  .arena-shell {{ display:flex; flex-direction:column; gap:16px; }}
-  .header-panel {{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 22px; box-shadow:0 1px 3px rgba(15,23,42,0.03); }}
-  .header-top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; }}
-  .header-top h1 {{ margin:0; font-size:20px; }}
-  .header-desc {{ font-size:13.5px; color:#475569; margin-top:4px; }}
-  .rater-bar {{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid #f1f5f9; font-size:13.5px; }}
-  .rater-bar select, .rater-bar input {{ padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff; }}
-
-  /* 顶部题号胶囊进度导航 */
-  .step-nav {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 16px; }}
-  .pills-wrap {{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }}
-  .step-pill {{ border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all 0.15s; }}
-  .step-pill:hover {{ border-color:var(--accent); color:var(--accent); }}
-  .step-pill.current {{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 2px 6px rgba(37,99,235,0.25); }}
-  .step-pill.done {{ background:#dcfce7; border-color:#86efac; color:#166534; }}
-  .step-pill.done.current {{ background:var(--accent); border-color:var(--accent); color:#fff; }}
-  .progress-stat {{ font-size:13px; color:var(--muted); font-weight:600; }}
-
-  /* 题目与并排答卷主舞台 */
-  .stage-card {{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 22px; box-shadow:0 2px 8px rgba(15,23,42,0.03); }}
-  .stage-head {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px; }}
-  .stage-title-group {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
-  .badge {{ background:var(--accent-soft); color:#1d4ed8; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; }}
-  .badge.pdf {{ background:#fef3c7; color:#b45309; }}
-  .stage-title {{ font-size:17px; font-weight:700; color:#0f172a; }}
-
-  .prompt-collapse {{ background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--accent); border-radius:10px; padding:12px 16px; margin-bottom:18px; }}
-  .prompt-label {{ font-size:12.5px; font-weight:700; color:#1e40af; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; display:flex; justify-content:space-between; }}
-  .prompt-body {{ font-size:14px; color:#1e293b; }}
-
-  /* 移动端单列切换器 */
-  .mobile-tabs {{ display:none; gap:8px; margin-bottom:12px; }}
-  .m-tab {{ flex:1; text-align:center; padding:8px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:600; font-size:13.5px; cursor:pointer; }}
-  .m-tab.active {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
-  @media (max-width:900px) {{
-    .mobile-tabs {{ display:flex; }}
-    .arena-cols.mode-L .col-R {{ display:none; }}
-    .arena-cols.mode-R .col-L {{ display:none; }}
+  :root {{
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --ink: #0f172a;
+    --body-ink: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --good: #16a34a;
+    --border: #e2e8f0;
+  }}
+  * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }}
+  @media (min-width: 900px) {{
+    body {{ background: #f1f5f9; }}
   }}
 
-  .arena-cols {{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; }}
-  @media (max-width:900px) {{ .arena-cols {{ grid-template-columns:1fr; }} }}
+  /* 1. 极简 46px 单行顶栏（绝不折行） */
+  .app-bar {{
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    height: 48px;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+  }}
+  .bar-left, .bar-right {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
+  .icon-btn {{
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }}
+  .icon-btn:disabled {{ opacity: 0.32; cursor: not-allowed; }}
+  .q-picker-btn {{
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }}
+  .subj-dot {{ color: var(--accent); font-weight: 700; }}
+  .sync-tag {{
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }}
+  .sync-tag.ok {{ color: var(--good); }}
+  .progress-track {{
+    position: fixed;
+    top: 47px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: transparent;
+    z-index: 91;
+    pointer-events: none;
+  }}
+  .progress-fill {{
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+  }}
 
-  .ans-col {{ border:1.5px solid #e2e8f0; border-radius:12px; background:#ffffff; display:flex; flex-direction:column; overflow:hidden; transition:border-color 0.2s, box-shadow 0.2s; }}
-  .ans-col.selected-win {{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,0.12); }}
-  .ans-col-header {{ background:#f8fafc; padding:10px 16px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:14px; color:#0f172a; }}
-  .open-pdf-btn {{ font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; background:#eff6ff; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; }}
-  .open-pdf-btn:hover {{ background:#dbeafe; }}
+  /* 2. 阅读主画布（移动端零多余外框，宽屏双栏卡片） */
+  .reader-wrap {{
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  }}
+  @media (min-width: 900px) {{
+    .reader-wrap {{ padding: 22px 24px 104px; }}
+  }}
 
-  /* 富文本 Markdown + KaTeX 精排样式 */
-  .md-rendered {{ padding:18px 20px; font-size:14.5px; line-height:1.78; color:#1e293b; overflow-x:auto; }}
-  .md-rendered > *:first-child {{ margin-top:0; }}
-  .md-rendered > *:last-child {{ margin-bottom:0; }}
-  .md-rendered h1, .md-rendered h2, .md-rendered h3, .md-rendered h4 {{ color:#0f172a; line-height:1.4; margin:1.15em 0 0.5em; font-weight:700; }}
-  .md-rendered h1, .md-rendered h2 {{ font-size:16.5px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }}
-  .md-rendered h3 {{ font-size:15.5px; color:#1e3a8a; }}
-  .md-rendered h4 {{ font-size:14.5px; }}
-  .md-rendered p {{ margin:0.65em 0; }}
-  .md-rendered ul, .md-rendered ol {{ margin:0.6em 0; padding-left:1.45em; }}
-  .md-rendered li {{ margin:0.32em 0; }}
-  .md-rendered strong {{ color:#0f172a; font-weight:700; }}
-  .md-rendered blockquote {{ margin:0.85em 0; padding:10px 14px; background:#eff6ff; border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; color:#1e3a8a; font-size:13.8px; }}
-  .md-rendered hr {{ border:none; border-top:2px dashed #cbd5e1; margin:1.4em 0; }}
-  .md-rendered pre {{ background:#0f172a; color:#f8fafc; padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:12.5px; line-height:1.5; }}
-  .md-rendered code {{ background:#f1f5f9; color:#be123c; padding:1px 5px; border-radius:4px; font-size:0.9em; }}
-  .md-rendered pre code {{ background:transparent; color:inherit; padding:0; }}
-  .md-rendered table {{ width:100%; border-collapse:collapse; margin:0.9em 0; font-size:13.5px; }}
-  .md-rendered th, .md-rendered td {{ border:1px solid #cbd5e1; padding:7px 10px; text-align:left; }}
-  .md-rendered th {{ background:#f8fafc; font-weight:700; }}
-  .katex-display {{ overflow-x:auto; overflow-y:hidden; padding:4px 0; margin:0.75em 0 !important; }}
-  .turn2-divider {{ display:inline-block; background:#dbeafe; color:#1e40af; font-weight:700; font-size:12.5px; padding:3px 10px; border-radius:6px; margin:8px 0 4px; }}
+  .q-title {{
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.42;
+    margin: 2px 0 10px;
+    color: var(--ink);
+  }}
+  @media (min-width: 900px) {{
+    .q-title {{ font-size: 19px; margin-bottom: 12px; }}
+  }}
 
-  /* PDF 内嵌阅读窗 */
-  .pdf-viewer-wrap {{ width:100%; height:720px; background:#525659; display:flex; flex-direction:column; }}
-  .pdf-frame {{ width:100%; height:100%; border:none; }}
+  /* 可一键折叠的原题卡片 */
+  details.q-prompt {{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }}
+  details.q-prompt summary {{
+    list-style: none;
+    padding: 9px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }}
+  details.q-prompt summary::-webkit-details-marker {{ display: none; }}
+  details.q-prompt summary::after {{ content: "收起 ▴"; font-weight: 600; color: var(--muted); font-size: 12px; }}
+  details.q-prompt:not([open]) summary::after {{ content: "展开原题 ▾"; color: var(--accent); }}
+  .q-prompt-body {{
+    padding: 0 13px 12px;
+    font-size: 13.8px;
+    color: #334155;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }}
 
-  /* 粘性底部投票操作栏 */
-  .sticky-vote-bar {{ position:sticky; bottom:12px; z-index:80; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border:1.5px solid #cbd5e1; border-radius:14px; padding:14px 20px; margin-top:18px; box-shadow:0 8px 24px rgba(15,23,42,0.10); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }}
-  .vote-btns {{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }}
-  .v-btn {{ border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:10px; cursor:pointer; transition:all 0.15s; }}
-  .v-btn:hover {{ border-color:var(--accent); color:var(--accent); background:#f8fafc; }}
-  .v-btn.active {{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 3px 10px rgba(37,99,235,0.28); }}
-  .err-and-nav {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
-  .err-select {{ padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; background:#f8fafc; color:#334155; }}
-  .nav-btn {{ border:1px solid #cbd5e1; background:#f1f5f9; color:#0f172a; font-weight:600; font-size:13.5px; padding:8px 14px; border-radius:8px; cursor:pointer; }}
-  .nav-btn:hover:not(:disabled) {{ background:#e2e8f0; }}
-  .nav-btn:disabled {{ opacity:0.45; cursor:not-allowed; }}
-  .nav-btn.primary {{ background:#0f172a; color:#fff; border-color:#0f172a; }}
+  /* 移动端吸顶 A/B 分段切换器（仅手机显示，单栏专注阅读不串行） */
+  .ab-seg-wrap {{
+    position: sticky;
+    top: 48px;
+    z-index: 80;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    padding: 6px 0 8px;
+    margin-bottom: 6px;
+  }}
+  .ab-seg {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+  }}
+  .ab-tab {{
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }}
+  .ab-tab.active {{
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+  }}
+  @media (min-width: 900px) {{
+    .ab-seg-wrap {{ display: none; }}
+  }}
 
-  /* 提交面板 */
-  .submit-card {{ background:#fff; border:2px solid var(--accent); border-radius:14px; padding:24px; text-align:center; }}
-  .submit-main-btn {{ background:var(--good); color:#fff; border:none; border-radius:10px; padding:12px 32px; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(22,163,74,0.25); transition:transform 0.1s, background 0.15s; }}
-  .submit-main-btn:hover {{ background:#15803d; transform:translateY(-1px); }}
-  .submit-main-btn:disabled {{ opacity:0.6; cursor:wait; }}
-  .status-msg {{ margin-top:12px; font-size:14px; font-weight:600; }}
-  .status-msg.ok {{ color:var(--good); }}
-  .status-msg.err {{ color:var(--bad); }}
+  /* 答卷容器：手机单栏无框清爽流，电脑双栏并排卡片 */
+  .ans-grid {{ display: block; }}
+  .ans-pane.hidden-mobile {{ display: none; }}
+  .pane-desktop-head {{ display: none; }}
+
+  @media (min-width: 900px) {{
+    .ans-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }}
+    .ans-pane.hidden-mobile {{ display: flex !important; }}
+    .ans-pane {{
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }}
+    .ans-pane.picked {{ border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.10); }}
+    .pane-desktop-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+    }}
+  }}
+
+  /* Markdown + KaTeX 精排阅读区 */
+  .md-rendered {{
+    font-size: 15px;
+    line-height: 1.78;
+    color: var(--body-ink);
+    overflow-x: auto;
+    padding: 4px 0;
+  }}
+  @media (min-width: 900px) {{
+    .md-rendered {{ padding: 18px 20px; font-size: 14.5px; }}
+  }}
+  .md-rendered > *:first-child {{ margin-top: 0; }}
+  .md-rendered > *:last-child {{ margin-bottom: 0; }}
+  .md-rendered h1, .md-rendered h2, .md-rendered h3, .md-rendered h4 {{
+    color: var(--ink);
+    line-height: 1.4;
+    margin: 1.1em 0 0.45em;
+    font-weight: 700;
+  }}
+  .md-rendered h1, .md-rendered h2 {{ font-size: 16.5px; }}
+  .md-rendered h3 {{ font-size: 15.5px; color: #1e3a8a; }}
+  .md-rendered h4 {{ font-size: 14.8px; }}
+  .md-rendered p {{ margin: 0.65em 0; }}
+  .md-rendered ul, .md-rendered ol {{ margin: 0.55em 0; padding-left: 1.35em; }}
+  .md-rendered li {{ margin: 0.3em 0; }}
+  .md-rendered blockquote {{
+    margin: 0.8em 0;
+    padding: 9px 13px;
+    background: var(--accent-soft);
+    border-left: 3.5px solid #3b82f6;
+    border-radius: 0 8px 8px 0;
+    color: #1e3a8a;
+    font-size: 14px;
+  }}
+  .md-rendered hr {{ border: none; border-top: 1px dashed #cbd5e1; margin: 1.25em 0; }}
+  .md-rendered pre {{ background: #0f172a; color: #f8fafc; padding: 11px 13px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; }}
+  .md-rendered code {{ background: #f1f5f9; color: #be123c; padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }}
+  .md-rendered pre code {{ background: transparent; color: inherit; padding: 0; }}
+  .md-rendered table {{ width: 100%; border-collapse: collapse; margin: 0.85em 0; font-size: 13.2px; }}
+  .md-rendered th, .md-rendered td {{ border: 1px solid #cbd5e1; padding: 6px 9px; text-align: left; }}
+  .md-rendered th {{ background: var(--surface); font-weight: 700; }}
+  .katex-display {{ overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 0.65em 0 !important; }}
+  .turn2-divider {{ display: inline-block; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 12.5px; padding: 2px 9px; border-radius: 6px; margin: 6px 0 2px; }}
+
+  /* PDF 讲义展示卡（手机端清爽大按钮跳原生阅读器，电脑端并排内嵌） */
+  .pdf-mobile-card {{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 16px;
+    text-align: center;
+    margin: 8px 0;
+  }}
+  .pdf-open-cta {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14.5px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 280px;
+  }}
+  .pdf-desktop-frame {{ display: none; }}
+  @media (min-width: 900px) {{
+    .pdf-mobile-card {{ display: none; }}
+    .pdf-desktop-frame {{ display: block; width: 100%; height: 700px; border: none; background: #525659; }}
+  }}
+
+  /* 3. 底部固定单行投票栏（高度仅 58px，绝不换行遮挡屏幕！） */
+  .bottom-dock {{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  }}
+  .dock-inner {{
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .vote-pill {{
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0 6px;
+    transition: all 0.15s;
+  }}
+  .vote-pill.active {{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.28);
+  }}
+  .flag-btn {{
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: #475569;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .flag-btn.flagged {{ border-color: #f59e0b; background: #fef3c7; color: #b45309; }}
+
+  /* 科学性错误轻弹出条（默认隐藏，点小旗子才展开一行） */
+  .flag-popover {{
+    display: none;
+    max-width: 680px;
+    margin: 0 auto 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+  }}
+  .flag-popover.open {{ display: flex; }}
+  .flag-opt {{
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+  }}
+  .flag-opt.active {{ background: #fef3c7; border-color: #f59e0b; color: #b45309; }}
+
+  /* 4. 首次欢迎与题号抽屉浮层（平时完全隐藏，不占阅读空间） */
+  .modal-mask {{
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(15,23,42,0.45);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }}
+  .modal-mask.open {{ display: flex; }}
+  .modal-sheet {{
+    background: #fff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 22px 20px;
+    box-shadow: 0 16px 40px rgba(15,23,42,0.18);
+  }}
+  .sheet-tag {{ display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-bottom: 8px; }}
+  .modal-sheet h2 {{ margin: 0 0 6px; font-size: 18px; }}
+  .modal-sheet p {{ margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }}
+  .role-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }}
+  .role-opt {{
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    padding: 8px 4px;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+  }}
+  .role-opt.active {{ border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }}
+  .name-input {{
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }}
+  .primary-full-btn {{
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }}
+  .q-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 16px; }}
+  .q-cell {{
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+  }}
+  .q-cell.done {{ background: #dcfce7; border-color: #86efac; color: #166534; }}
+  .q-cell.current {{ border: 2px solid var(--accent); }}
 </style>
 </head>
 <body>
-  {_nav_bar("arena")}
-  <main class="container">
-    <div class="arena-shell">
-      <div class="header-panel">
-        <div class="header-top">
-          <div>
-            <h1>高中理科 AI 辅助教学表现 · 师生双盲评审台</h1>
-            <div class="header-desc">由 <strong>{TEAM_NAME}</strong> 构建。<strong>每勾选 1 题系统都会实时自动保存到云端数据库</strong>——哪怕只答 1~4 组直接关闭微信/网页，数据也 100% 留存！推荐轻松完成 <strong>4 组</strong> 即可（系统已为您随机抽取包含答疑与 PDF 讲义的均衡题序），有余力欢迎挑战全部 12 组。</div>
-          </div>
-        </div>
-        <div class="rater-bar">
-          <label><strong>您的身份：</strong>
-            <select id="raterRole" onchange="scheduleAutoSave()">
-              <option value="student">高中同学</option>
-              <option value="teacher">科任教师</option>
-              <option value="member">众从帮课题组成员</option>
-            </select>
-          </label>
-          <label><strong>署名/备注（选填）：</strong>
-            <input type="text" id="raterName" placeholder="如：高二理科张同学 / 化学王老师" oninput="scheduleAutoSave()">
-          </label>
-        </div>
-      </div>
 
-      <div class="step-nav">
-        <div class="pills-wrap" id="stepPills"></div>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <span id="autoSaveBadge" style="font-size:12.5px;color:#16a34a;font-weight:600;">☁️ 逐题自动云端保存已开启</span>
-          <div class="progress-stat" id="progressStat">已评 0 / 0 组（推荐 ≥4 组）</div>
-        </div>
-      </div>
+  <!-- 48px 极简阅读顶栏 -->
+  <header class="app-bar">
+    <div class="bar-left">
+      <button type="button" class="icon-btn" id="btnPrev" onclick="goStep(currentIdx - 1)" aria-label="上一题">‹</button>
+      <button type="button" class="q-picker-btn" onclick="openDrawer('picker')">
+        <span id="navStepText">1 / 12</span>
+        <span>·</span>
+        <span class="subj-dot" id="navSubjText">理科</span>
+        <span style="font-size:11px;color:#64748b;">▾</span>
+      </button>
+      <button type="button" class="icon-btn" id="btnNext" onclick="goStep(currentIdx + 1)" aria-label="下一题">›</button>
+    </div>
+    <div class="bar-right">
+      <span class="sync-tag" id="autoSaveBadge">☁️ 自动保存</span>
+      <button type="button" class="icon-btn" onclick="openDrawer('welcome')" title="身份与进度" style="font-size:13.5px;">👤</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 
-      <div class="stage-card" id="stageCard">
-        <div class="stage-head">
-          <div class="stage-title-group">
-            <span class="badge" id="stageBadge"></span>
-            <span class="stage-title" id="stageTitle"></span>
-          </div>
-        </div>
+  <!-- 纯净阅读区 -->
+  <main class="reader-wrap">
+    <h1 class="q-title" id="stageTitle">加载题目中…</h1>
 
-        <div class="prompt-collapse">
-          <div class="prompt-label"><span>学生提问 / 教研任务要求</span></div>
-          <div class="prompt-body md-rendered" id="stagePrompt" style="padding:0;"></div>
-        </div>
+    <details class="q-prompt" id="promptBox" open>
+      <summary>题目与提问背景</summary>
+      <div class="q-prompt-body md-rendered" id="stagePrompt"></div>
+    </details>
 
-        <div class="mobile-tabs" id="mobileTabs">
-          <div class="m-tab active" onclick="setMobileTab('BOTH')">双栏对照</div>
-          <div class="m-tab" onclick="setMobileTab('L')">只看【答卷左】</div>
-          <div class="m-tab" onclick="setMobileTab('R')">只看【答卷右】</div>
-        </div>
-
-        <div class="arena-cols" id="arenaCols">
-          <div class="ans-col col-L" id="colLeft">
-            <div class="ans-col-header">
-              <span id="leftHeaderLabel">匿名答卷【左】</span>
-              <a id="leftPdfLink" class="open-pdf-btn" href="#" target="_blank" style="display:none;">全屏打开 PDF ↗</a>
-            </div>
-            <div id="leftBody"></div>
-          </div>
-          <div class="ans-col col-R" id="colRight">
-            <div class="ans-col-header">
-              <span id="rightHeaderLabel">匿名答卷【右】</span>
-              <a id="rightPdfLink" class="open-pdf-btn" href="#" target="_blank" style="display:none;">全屏打开 PDF ↗</a>
-            </div>
-            <div id="rightBody"></div>
-          </div>
-        </div>
-
-        <div class="sticky-vote-bar">
-          <div class="vote-btns">
-            <button type="button" class="v-btn" id="btnWinL" onclick="castVote('L')">👈 答卷【左】更好</button>
-            <button type="button" class="v-btn" id="btnWinTIE" onclick="castVote('TIE')">🤝 难分伯仲</button>
-            <button type="button" class="v-btn" id="btnWinR" onclick="castVote('R')">答卷【右】更好 👉</button>
-          </div>
-          <div class="err-and-nav">
-            <select class="err-select" id="errSelect" onchange="updateErrorFlag()">
-              <option value="NONE">科学性排雷：均无明显错误</option>
-              <option value="L_ERR">⚠️ 答卷【左】有科学/超纲错误</option>
-              <option value="R_ERR">⚠️ 答卷【右】有科学/超纲错误</option>
-              <option value="BOTH_ERR">⚠️ 两边都有科学错误</option>
-            </select>
-            <button type="button" class="nav-btn" id="btnPrev" onclick="goStep(currentIdx - 1)">← 上一组</button>
-            <button type="button" class="nav-btn primary" id="btnNext" onclick="goStep(currentIdx + 1)">下一组 →</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="submit-card" id="submitCard">
-        <div style="font-size:15px;margin-bottom:12px;color:#1e293b;" id="submitHint">
-          完成任意题目评测后，点击下方按钮即可一键提交您的盲评结果：
-        </div>
-        <button type="button" class="submit-main-btn" id="btnSubmitDb" onclick="submitVotes()">🚀 一键提交双盲评审结果</button>
-        <div class="status-msg" id="submitStatus"></div>
+    <!-- 仅手机显示：A / B 单栏秒切标签 -->
+    <div class="ab-seg-wrap">
+      <div class="ab-seg">
+        <button type="button" class="ab-tab active" id="tabBtnA" onclick="switchMobilePane('L')">答卷 A</button>
+        <button type="button" class="ab-tab" id="tabBtnB" onclick="switchMobilePane('R')">答卷 B</button>
       </div>
     </div>
 
-    <footer class="footer">
-      Gaokao-AI-Arena · {TEAM_NAME} · 在线富文本公式渲染与匿名 PDF 双盲评审系统
-    </footer>
+    <!-- 答卷展示区（手机单栏切换，桌面双栏并排） -->
+    <div class="ans-grid">
+      <section class="ans-pane" id="paneA">
+        <div class="pane-desktop-head">
+          <span id="headA">答卷 A</span>
+          <a id="deskPdfLinkA" href="#" target="_blank" style="display:none;font-size:12.5px;color:#2563eb;text-decoration:none;">新窗口打开 PDF ↗</a>
+        </div>
+        <div id="bodyA"></div>
+      </section>
+
+      <section class="ans-pane hidden-mobile" id="paneB">
+        <div class="pane-desktop-head">
+          <span id="headB">答卷 B</span>
+          <a id="deskPdfLinkB" href="#" target="_blank" style="display:none;font-size:12.5px;color:#2563eb;text-decoration:none;">新窗口打开 PDF ↗</a>
+        </div>
+        <div id="bodyB"></div>
+      </section>
+    </div>
   </main>
+
+  <!-- 56px 单行固定底栏（绝不堆叠遮挡正文） -->
+  <footer class="bottom-dock">
+    <div class="flag-popover" id="flagPopover">
+      <span style="font-weight:700;color:#475569;">科学性排雷：</span>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="flag-opt" data-err="NONE" onclick="pickErr('NONE')">无硬伤</button>
+        <button type="button" class="flag-opt" data-err="L_ERR" onclick="pickErr('L_ERR')">A 有错</button>
+        <button type="button" class="flag-opt" data-err="R_ERR" onclick="pickErr('R_ERR')">B 有错</button>
+        <button type="button" class="flag-opt" data-err="BOTH_ERR" onclick="pickErr('BOTH_ERR')">都有错</button>
+      </div>
+    </div>
+    <div class="dock-inner">
+      <button type="button" class="vote-pill" id="btnWinL" onclick="castVote('L')">A 更好</button>
+      <button type="button" class="vote-pill" id="btnWinTIE" onclick="castVote('TIE')">差不多</button>
+      <button type="button" class="vote-pill" id="btnWinR" onclick="castVote('R')">B 更好</button>
+      <button type="button" class="flag-btn" id="btnFlag" onclick="toggleFlagPopover()" title="标记科学性错误">⚑</button>
+    </div>
+  </footer>
+
+  <!-- 首次进入欢迎弹窗（点开始后彻底收起） -->
+  <div class="modal-mask" id="welcomeModal">
+    <div class="modal-sheet">
+      <span class="sheet-tag">{TEAM_NAME} · 盲评问卷</span>
+      <h2>高中理科 AI 教学表现对比</h2>
+      <p>每选 1 题系统实时自动保存至云端，随做随停（<strong>推荐完成 4 题</strong>即可，无需全部答完）。</p>
+      <div class="role-grid" id="roleGrid">
+        <div class="role-opt active" data-role="student" onclick="pickRole('student')">高中同学</div>
+        <div class="role-opt" data-role="teacher" onclick="pickRole('teacher')">科任教师</div>
+        <div class="role-opt" data-role="member" onclick="pickRole('member')">课题组成员</div>
+      </div>
+      <input type="text" class="name-input" id="raterName" placeholder="昵称或备注（选填，可直接开始）" oninput="saveProfile()">
+      <button type="button" class="primary-full-btn" onclick="closeModals(true)">开始阅读盲评</button>
+    </div>
+  </div>
+
+  <!-- 题号快速跳转弹窗 -->
+  <div class="modal-mask" id="pickerModal" onclick="if(event.target===this)closeModals(false)">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:16.5px;">题目导航与完成进度</h2>
+        <span id="pickerStat" style="font-size:12.5px;color:#16a34a;font-weight:700;"></span>
+      </div>
+      <div class="q-grid" id="qGrid"></div>
+      <button type="button" class="primary-full-btn" onclick="closeModals(false)">返回继续阅读</button>
+    </div>
+  </div>
 
 <script>
 const RAW_ARENA_ITEMS = {embedded_json};
 let currentIdx = 0;
+let mobileSide = "L";
 const STORAGE_KEY = "gaokao_ai_arena_draft_v2";
 const SESSION_KEY = "gaokao_ai_arena_session_v2";
 const ORDER_KEY = "gaokao_ai_arena_order_v2";
+const PROFILE_KEY = "gaokao_ai_arena_profile_v2";
 let stateVotes = {{}};
+let userProfile = {{ role: "student", name: "", started: false }};
 let autoSaveTimer = null;
 
 function getOrCreateSessionId() {{
@@ -654,7 +1009,6 @@ function getOrCreateSessionId() {{
     return "sess_ephemeral_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }}
 }}
-
 const SESSION_ID = getOrCreateSessionId();
 
 function shuffleArr(arr) {{
@@ -666,10 +1020,6 @@ function shuffleArr(arr) {{
   return a;
 }}
 
-/**
- * 为每位同学固定生成一套『前 4 题必含 3 道答疑 + 1 道 PDF 讲义』的个性化随机题序并持久化到 localStorage
- * 这样即使大家只做前 3~4 题就关掉网页，全部 12 组题（含后排 PDF 讲义题）都能获得完全均匀的人工盲评样本！
- */
 function buildPersonalizedItems() {{
   const byPid = {{}};
   RAW_ARENA_ITEMS.forEach(it => {{ byPid[it.pid] = it; }});
@@ -679,174 +1029,201 @@ function buildPersonalizedItems() {{
       return savedOrder.map(p => byPid[p]);
     }}
   }} catch (e) {{}}
-
   const s1 = shuffleArr(RAW_ARENA_ITEMS.filter(it => !it.isPdf));
   const s2 = shuffleArr(RAW_ARENA_ITEMS.filter(it => it.isPdf));
-  const head = [];
-  head.push(...s1.slice(0, Math.min(3, s1.length)));
+  const head = [...s1.slice(0, Math.min(3, s1.length))];
   if (s2.length > 0) head.push(s2[0]);
   const rest = shuffleArr([...s1.slice(Math.min(3, s1.length)), ...s2.slice(1)]);
   const finalItems = [...shuffleArr(head), ...rest];
-  try {{
-    localStorage.setItem(ORDER_KEY, JSON.stringify(finalItems.map(it => it.pid)));
-  }} catch (e) {{}}
+  try {{ localStorage.setItem(ORDER_KEY, JSON.stringify(finalItems.map(it => it.pid))); }} catch (e) {{}}
   return finalItems;
 }}
-
 const ARENA_ITEMS = buildPersonalizedItems();
 
 try {{
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) stateVotes = JSON.parse(saved) || {{}};
+  const prof = localStorage.getItem(PROFILE_KEY);
+  if (prof) userProfile = Object.assign(userProfile, JSON.parse(prof));
 }} catch (e) {{}}
 
 function saveDraft() {{
   try {{ localStorage.setItem(STORAGE_KEY, JSON.stringify(stateVotes)); }} catch (e) {{}}
 }}
 
-function escapeHtml(s) {{
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+function saveProfile() {{
+  userProfile.name = (document.getElementById("raterName").value || "").trim();
+  try {{ localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile)); }} catch (e) {{}}
+  scheduleAutoSave();
 }}
 
-/**
- * 保护 LaTeX 数学公式后再交给 marked 渲染 Markdown，最后调用 KaTeX 精确排版公式
- * 彻底解决 Markdown 把 $x_1 + x_2$ 里的下划线吞成斜体 <em>、把 \\\\ 吞成单反斜杠的经典顽疾
- */
+function pickRole(role) {{
+  userProfile.role = role;
+  document.querySelectorAll("#roleGrid .role-opt").forEach(el => {{
+    el.classList.toggle("active", el.dataset.role === role);
+  }});
+  saveProfile();
+}}
+
+function openDrawer(which) {{
+  if (which === "picker") {{
+    let htmlGrid = "";
+    let cnt = 0;
+    ARENA_ITEMS.forEach((it, idx) => {{
+      const done = Boolean(stateVotes[it.pid] && stateVotes[it.pid].choice);
+      if (done) cnt++;
+      const cls = ["q-cell"];
+      if (done) cls.push("done");
+      if (idx === currentIdx) cls.push("current");
+      htmlGrid += `<div class="${{cls.join(' ')}}" onclick="closeModals(false);goStep(${{idx}})">第${{idx+1}}题<br><small>${{it.subject}}${{done?' ✓':''}}</small></div>`;
+    }});
+    document.getElementById("qGrid").innerHTML = htmlGrid;
+    document.getElementById("pickerStat").textContent = `已存 ${{cnt}} / ${{ARENA_ITEMS.length}} 题`;
+    document.getElementById("pickerModal").classList.add("open");
+  }} else {{
+    document.getElementById("welcomeModal").classList.add("open");
+  }}
+}}
+
+function closeModals(markStarted) {{
+  if (markStarted) {{
+    userProfile.started = true;
+    saveProfile();
+  }}
+  document.getElementById("welcomeModal").classList.remove("open");
+  document.getElementById("pickerModal").classList.remove("open");
+}}
+
+function escapeHtml(s) {{
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}}
+
 function renderMarkdownAndMath(rawText) {{
   if (!rawText) return "";
-  let text = String(rawText).replace(/【第2轮追问回答】/g, '<div class="turn2-divider">💬 第 2 轮深度追问回答</div>\\n\\n');
-
+  let text = String(rawText).replace(/【第2轮追问回答】/g, '<div class="turn2-divider">💬 第 2 轮追问回答</div>\\n\\n');
   const codeBlocks = [];
   const mathBlocks = [];
 
-  // 1. 保护代码块 ```...```
   text = text.replace(/```[\\s\\S]*?```/g, (m) => {{
     codeBlocks.push(m);
     return "\\x00CODE" + (codeBlocks.length - 1) + "\\x00";
   }});
-
-  // 2. 保护行间公式 $$...$$ 与 \\[...\\]
   text = text.replace(/\\$\\$([\\s\\S]*?)\\$\\$|\\\\\\[([\\s\\S]*?)\\\\\\]/g, (m, g1, g2) => {{
-    const expr = (g1 !== undefined ? g1 : g2);
-    mathBlocks.push({{ expr: expr, display: true }});
+    mathBlocks.push({{ expr: (g1 !== undefined ? g1 : g2), display: true }});
     return "\\x00MATH" + (mathBlocks.length - 1) + "\\x00";
   }});
-
-  // 3. 保护行内公式 $...$ 与 \\(...\\)
   text = text.replace(/\\$(?!\\$)((?:\\\\.|[^$\\n])+?)\\$|\\\\\\(([\\s\\S]*?)\\\\\\)/g, (m, g1, g2) => {{
-    const expr = (g1 !== undefined ? g1 : g2);
-    mathBlocks.push({{ expr: expr, display: false }});
+    mathBlocks.push({{ expr: (g1 !== undefined ? g1 : g2), display: false }});
     return "\\x00MATH" + (mathBlocks.length - 1) + "\\x00";
   }});
 
-  // 4. 还原代码块并执行 Markdown 渲染
   text = text.replace(/\\x00CODE(\\d+)\\x00/g, (_, idx) => codeBlocks[Number(idx)]);
-  let htmlOut = "";
-  if (window.marked && typeof window.marked.parse === "function") {{
-    htmlOut = window.marked.parse(text, {{ gfm: true, breaks: true }});
-  }} else {{
-    htmlOut = "<div style='white-space:pre-wrap'>" + escapeHtml(text) + "</div>";
-  }}
+  let htmlOut = (window.marked && typeof window.marked.parse === "function")
+    ? window.marked.parse(text, {{ gfm: true, breaks: true }})
+    : ("<div style='white-space:pre-wrap'>" + escapeHtml(text) + "</div>");
 
-  // 5. 用 KaTeX 将保护好的公式直接渲染为精美数学 HTML
   htmlOut = htmlOut.replace(/\\x00MATH(\\d+)\\x00/g, (_, idx) => {{
     const item = mathBlocks[Number(idx)];
     if (window.katex && typeof window.katex.renderToString === "function") {{
       try {{
-        return window.katex.renderToString(item.expr.trim(), {{
-          displayMode: item.display,
-          throwOnError: false,
-          strict: false
-        }});
+        return window.katex.renderToString(item.expr.trim(), {{ displayMode: item.display, throwOnError: false, strict: false }});
       }} catch (e) {{
         return "<code>" + escapeHtml(item.expr) + "</code>";
       }}
     }}
     return item.display ? ("$$" + escapeHtml(item.expr) + "$$") : ("$" + escapeHtml(item.expr) + "$");
   }});
-
   return htmlOut;
 }}
 
-function renderPills() {{
-  const wrap = document.getElementById("stepPills");
-  let answeredCnt = 0;
-  let htmlPills = "";
-  ARENA_ITEMS.forEach((it, idx) => {{
-    const v = stateVotes[it.pid];
-    const isDone = Boolean(v && v.choice);
-    if (isDone) answeredCnt++;
-    const cls = ["step-pill"];
-    if (idx === currentIdx) cls.push("current");
-    if (isDone) cls.push("done");
-    const check = isDone ? " ✓" : "";
-    htmlPills += `<button type="button" class="${{cls.join(' ')}}" onclick="goStep(${{idx}})">第${{idx + 1}}组·${{it.subject}}${{check}}</button>`;
-  }});
-  wrap.innerHTML = htmlPills;
-  const tag = answeredCnt >= 4 ? "✓ 已达推荐题量" : "推荐完成 ≥4 组";
-  document.getElementById("progressStat").textContent = `已评 ${{answeredCnt}} / ${{ARENA_ITEMS.length}} 组（${{tag}}）`;
+function switchMobilePane(side) {{
+  mobileSide = side;
+  document.getElementById("tabBtnA").classList.toggle("active", side === "L");
+  document.getElementById("tabBtnB").classList.toggle("active", side === "R");
+  document.getElementById("paneA").classList.toggle("hidden-mobile", side !== "L");
+  document.getElementById("paneB").classList.toggle("hidden-mobile", side !== "R");
 }}
 
-function renderSideContent(containerEl, linkEl, headerEl, sideLabel, isPdf, textVal, pdfUrl, pagesCnt) {{
+function renderPane(bodyEl, headEl, linkEl, label, isPdf, textVal, pdfUrl, pagesCnt) {{
   if (isPdf && pdfUrl) {{
-    headerEl.textContent = `${{sideLabel}}（实机编译 PDF · 共 ${{pagesCnt}} 页）`;
-    linkEl.style.display = "inline-block";
+    headEl.textContent = `${{label}}（编译讲义 PDF · 共 ${{pagesCnt}} 页）`;
+    linkEl.style.display = "inline";
     linkEl.href = pdfUrl;
-    containerEl.className = "pdf-viewer-wrap";
-    containerEl.innerHTML = `<iframe class="pdf-frame" src="${{pdfUrl}}#view=FitH"></iframe>`;
+    bodyEl.className = "";
+    bodyEl.innerHTML = `
+      <div class="pdf-mobile-card">
+        <div style="font-size:28px;margin-bottom:4px;">📄</div>
+        <div style="font-weight:700;font-size:15px;">${{label}} · 实机编译 PDF 讲义</div>
+        <div style="font-size:12.5px;color:#64748b;margin-top:2px;">共 ${{pagesCnt}} 页高清排版文档，点击下方全屏翻阅</div>
+        <a class="pdf-open-cta" href="${{pdfUrl}}" target="_blank">打开阅读 ${{label}} (PDF) ↗</a>
+      </div>
+      <iframe class="pdf-desktop-frame" src="${{pdfUrl}}#view=FitH"></iframe>`;
   }} else {{
-    headerEl.textContent = sideLabel;
+    headEl.textContent = label;
     linkEl.style.display = "none";
-    containerEl.className = "md-rendered";
-    containerEl.innerHTML = renderMarkdownAndMath(textVal);
+    bodyEl.className = "md-rendered";
+    bodyEl.innerHTML = renderMarkdownAndMath(textVal);
   }}
 }}
 
-function syncVoteButtons() {{
+function syncUIState() {{
   const it = ARENA_ITEMS[currentIdx];
   const rec = stateVotes[it.pid] || {{ choice: null, error_flag: "NONE" }};
+  const answeredCnt = Object.values(stateVotes).filter(v => v && v.choice).length;
+
+  document.getElementById("navStepText").textContent = `${{currentIdx + 1}} / ${{ARENA_ITEMS.length}}`;
+  document.getElementById("navSubjText").textContent = it.subject;
+  document.getElementById("btnPrev").disabled = (currentIdx === 0);
+  document.getElementById("btnNext").disabled = (currentIdx >= ARENA_ITEMS.length - 1);
+
+  const pct = Math.min(100, Math.round((answeredCnt / Math.max(1, ARENA_ITEMS.length)) * 100));
+  document.getElementById("progressFill").style.width = pct + "%";
+
   document.getElementById("btnWinL").classList.toggle("active", rec.choice === "L");
   document.getElementById("btnWinTIE").classList.toggle("active", rec.choice === "TIE");
   document.getElementById("btnWinR").classList.toggle("active", rec.choice === "R");
-  document.getElementById("colLeft").classList.toggle("selected-win", rec.choice === "L");
-  document.getElementById("colRight").classList.toggle("selected-win", rec.choice === "R");
-  document.getElementById("errSelect").value = rec.error_flag || "NONE";
+  document.getElementById("paneA").classList.toggle("picked", rec.choice === "L");
+  document.getElementById("paneB").classList.toggle("picked", rec.choice === "R");
 
-  document.getElementById("btnPrev").disabled = (currentIdx === 0);
-  document.getElementById("btnNext").disabled = (currentIdx >= ARENA_ITEMS.length - 1);
-  renderPills();
+  const errVal = rec.error_flag || "NONE";
+  document.getElementById("btnFlag").classList.toggle("flagged", errVal !== "NONE");
+  document.querySelectorAll("#flagPopover .flag-opt").forEach(btn => {{
+    btn.classList.toggle("active", btn.dataset.err === errVal);
+  }});
+
+  document.getElementById("tabBtnA").textContent = rec.choice === "L" ? "答卷 A ✓" : "答卷 A";
+  document.getElementById("tabBtnB").textContent = rec.choice === "R" ? "答卷 B ✓" : "答卷 B";
 }}
 
 function goStep(idx) {{
   if (idx < 0 || idx >= ARENA_ITEMS.length) return;
   currentIdx = idx;
   const it = ARENA_ITEMS[idx];
-  const badgeEl = document.getElementById("stageBadge");
-  badgeEl.textContent = `${{it.subject}} · ${{it.scenarioLabel}}`;
-  badgeEl.className = it.isPdf ? "badge pdf" : "badge";
-  document.getElementById("stageTitle").textContent = `第 ${{idx + 1}}/${{ARENA_ITEMS.length}} 组：${{it.title}}`;
+  document.getElementById("flagPopover").classList.remove("open");
+  document.getElementById("stageTitle").textContent = it.title;
   document.getElementById("stagePrompt").innerHTML = renderMarkdownAndMath(it.prompt);
+  document.getElementById("promptBox").open = true;
 
-  renderSideContent(
-    document.getElementById("leftBody"),
-    document.getElementById("leftPdfLink"),
-    document.getElementById("leftHeaderLabel"),
-    "匿名答卷【左】",
-    it.isPdf, it.leftText, it.leftPdf, it.leftPages
-  );
-  renderSideContent(
-    document.getElementById("rightBody"),
-    document.getElementById("rightPdfLink"),
-    document.getElementById("rightHeaderLabel"),
-    "匿名答卷【右】",
-    it.isPdf, it.rightText, it.rightPdf, it.rightPages
-  );
+  renderPane(document.getElementById("bodyA"), document.getElementById("headA"), document.getElementById("deskPdfLinkA"), "答卷 A", it.isPdf, it.leftText, it.leftPdf, it.leftPages);
+  renderPane(document.getElementById("bodyB"), document.getElementById("headB"), document.getElementById("deskPdfLinkB"), "答卷 B", it.isPdf, it.rightText, it.rightPdf, it.rightPages);
 
-  syncVoteButtons();
+  switchMobilePane("L");
+  syncUIState();
   window.scrollTo({{ top: 0, behavior: "smooth" }});
+}}
+
+function toggleFlagPopover() {{
+  document.getElementById("flagPopover").classList.toggle("open");
+}}
+
+function pickErr(errCode) {{
+  const it = ARENA_ITEMS[currentIdx];
+  const prev = stateVotes[it.pid] || {{ choice: null }};
+  stateVotes[it.pid] = {{ choice: prev.choice, error_flag: errCode }};
+  saveDraft();
+  syncUIState();
+  document.getElementById("flagPopover").classList.remove("open");
+  scheduleAutoSave();
 }}
 
 function castVote(choice) {{
@@ -854,35 +1231,12 @@ function castVote(choice) {{
   const prev = stateVotes[it.pid] || {{ error_flag: "NONE" }};
   stateVotes[it.pid] = {{ choice: choice, error_flag: prev.error_flag || "NONE" }};
   saveDraft();
-  syncVoteButtons();
+  syncUIState();
   scheduleAutoSave();
 
-  // 若还没到最后一题，延迟 260ms 平滑自动翻到下一题，极大提升刷题顺滑感
   if (currentIdx < ARENA_ITEMS.length - 1) {{
-    setTimeout(() => {{ goStep(currentIdx + 1); }}, 260);
-  }} else {{
-    document.getElementById("submitCard").scrollIntoView({{ behavior: "smooth", block: "center" }});
+    setTimeout(() => {{ goStep(currentIdx + 1); }}, 240);
   }}
-}}
-
-function updateErrorFlag() {{
-  const it = ARENA_ITEMS[currentIdx];
-  const val = document.getElementById("errSelect").value;
-  const prev = stateVotes[it.pid] || {{ choice: null }};
-  stateVotes[it.pid] = {{ choice: prev.choice, error_flag: val }};
-  saveDraft();
-  scheduleAutoSave();
-}}
-
-function setMobileTab(mode) {{
-  const cols = document.getElementById("arenaCols");
-  cols.classList.remove("mode-L", "mode-R");
-  if (mode === "L") cols.classList.add("mode-L");
-  if (mode === "R") cols.classList.add("mode-R");
-  const tabs = document.querySelectorAll("#mobileTabs .m-tab");
-  tabs[0].classList.toggle("active", mode === "BOTH");
-  tabs[1].classList.toggle("active", mode === "L");
-  tabs[2].classList.toggle("active", mode === "R");
 }}
 
 function buildVotePayload() {{
@@ -891,8 +1245,8 @@ function buildVotePayload() {{
     answered: answered,
     payload: {{
       session_id: SESSION_ID,
-      role: document.getElementById("raterRole").value,
-      rater: (document.getElementById("raterName").value || "anonymous").trim().slice(0, 80),
+      role: userProfile.role || "student",
+      rater: (userProfile.name || "anonymous").slice(0, 80),
       answered_count: answered,
       total_count: ARENA_ITEMS.length,
       votes: stateVotes,
@@ -913,15 +1267,8 @@ async function pushToSupabase(payload) {{
   if (!String(dbCfg.supabaseAnonKey).startsWith("sb_")) {{
     reqHeaders["Authorization"] = "Bearer " + dbCfg.supabaseAnonKey;
   }}
-  const resp = await fetch(endpoint, {{
-    method: "POST",
-    headers: reqHeaders,
-    body: JSON.stringify(payload)
-  }});
-  if (!resp.ok) {{
-    const errTxt = await resp.text();
-    throw new Error("HTTP " + resp.status + ": " + errTxt.slice(0, 140));
-  }}
+  const resp = await fetch(endpoint, {{ method: "POST", headers: reqHeaders, body: JSON.stringify(payload) }});
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
   return true;
 }}
 
@@ -929,78 +1276,39 @@ function scheduleAutoSave() {{
   const info = buildVotePayload();
   if (info.answered === 0) return;
   const badge = document.getElementById("autoSaveBadge");
-  if (badge) {{
-    badge.style.color = "#d97706";
-    badge.textContent = "⏳ 正在自动同步云端…";
-  }}
+  badge.className = "sync-tag";
+  badge.textContent = "⏳ 保存中…";
   if (autoSaveTimer) clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(async () => {{
     try {{
       const latest = buildVotePayload();
       if (latest.answered === 0) return;
       const ok = await pushToSupabase(latest.payload);
-      if (ok && badge) {{
-        badge.style.color = "#16a34a";
-        badge.textContent = `☁️ 已自动存入云端（已保存 ${{latest.answered}} 组，随时离开不丢失）`;
+      if (ok) {{
+        badge.className = "sync-tag ok";
+        badge.textContent = `☁️ 已存 ${{latest.answered}} 题`;
       }}
     }} catch (e) {{
-      if (badge) {{
-        badge.style.color = "#dc2626";
-        badge.textContent = "⚠️ 自动同步暂缓，请完成后点底部提交按钮";
-      }}
+      badge.className = "sync-tag";
+      badge.textContent = "⚠️ 待重试";
     }}
-  }}, 450);
-}}
-
-async function submitVotes() {{
-  const info = buildVotePayload();
-  const answered = info.answered;
-  const payload = info.payload;
-  const statusEl = document.getElementById("submitStatus");
-  if (answered === 0) {{
-    statusEl.className = "status-msg err";
-    statusEl.textContent = "请至少完成 1 组题目的盲选后再提交！";
-    return;
-  }}
-
-  const dbCfg = window.GAOKAO_ARENA_DB || {{}};
-  if (dbCfg.supabaseUrl && dbCfg.supabaseAnonKey) {{
-    if (autoSaveTimer) clearTimeout(autoSaveTimer);
-    const btn = document.getElementById("btnSubmitDb");
-    btn.disabled = true;
-    statusEl.className = "status-msg";
-    statusEl.textContent = "正在保存最终提交快照……";
-    try {{
-      await pushToSupabase(payload);
-      const badge = document.getElementById("autoSaveBadge");
-      if (badge) {{
-        badge.style.color = "#16a34a";
-        badge.textContent = `☁️ 已完成最终确认（共保存 ${{answered}} 组）`;
-      }}
-      statusEl.className = "status-msg ok";
-      statusEl.innerHTML = `🎉 确认提交成功！您的 ${{answered}} 组盲评数据已安全存入「众从帮」云端数据库（如继续补答剩余题目，系统仍会自动为您更新存档），感谢支持！`;
-      btn.disabled = false;
-      btn.textContent = "✓ 已确认存入云端（可继续补答更新）";
-      return;
-    }} catch (err) {{
-      btn.disabled = false;
-      statusEl.className = "status-msg err";
-      statusEl.textContent = "云端入库异常（" + err.message + "），已自动为您下载本地备份 JSON 文件。";
-    }}
-  }} else {{
-    statusEl.className = "status-msg warn";
-    statusEl.style.color = "#b45309";
-    statusEl.textContent = "提示：云端数据库连接待激活，已自动为您导出 .json 投票文件。";
-  }}
-
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {{ type: "application/json" }});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "arena_vote_" + payload.rater + ".json";
-  a.click();
+  }}, 380);
 }}
 
 window.addEventListener("DOMContentLoaded", () => {{
+  document.getElementById("raterName").value = userProfile.name || "";
+  document.querySelectorAll("#roleGrid .role-opt").forEach(el => {{
+    el.classList.toggle("active", el.dataset.role === (userProfile.role || "student"));
+  }});
+  const answeredCnt = Object.values(stateVotes).filter(v => v && v.choice).length;
+  if (answeredCnt > 0) {{
+    const badge = document.getElementById("autoSaveBadge");
+    badge.className = "sync-tag ok";
+    badge.textContent = `☁️ 已存 ${{answeredCnt}} 题`;
+  }}
+  if (!userProfile.started && answeredCnt === 0) {{
+    document.getElementById("welcomeModal").classList.add("open");
+  }}
   if (ARENA_ITEMS.length > 0) goStep(0);
 }});
 </script>
