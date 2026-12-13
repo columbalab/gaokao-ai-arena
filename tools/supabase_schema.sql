@@ -30,3 +30,31 @@ create policy "anon_submit_valid_arena_vote"
     and total_count <= 50
     and jsonb_typeof(votes) = 'object'
   );
+
+-- 增量自动存盘会话字段与 GitHub Actions 防休眠心跳表
+alter table public.arena_votes
+  add column if not exists session_id text not null default (gen_random_uuid())::text
+  check (char_length(session_id) between 8 and 64);
+
+create index if not exists idx_arena_votes_session_created
+  on public.arena_votes (session_id, created_at desc);
+
+grant insert (session_id, role, rater, answered_count, total_count, votes, user_agent)
+  on table public.arena_votes to anon;
+
+create table if not exists public.keepalive_heartbeat (
+  id bigint generated always as identity primary key,
+  pinged_at timestamptz not null default now(),
+  source text not null check (char_length(source) between 1 and 40)
+);
+
+alter table public.keepalive_heartbeat enable row level security;
+revoke all on table public.keepalive_heartbeat from anon, authenticated;
+grant insert (source) on table public.keepalive_heartbeat to anon;
+
+drop policy if exists "anon_insert_keepalive_ping" on public.keepalive_heartbeat;
+create policy "anon_insert_keepalive_ping"
+  on public.keepalive_heartbeat
+  for insert
+  to anon
+  with check (source = 'github_actions_keepalive');

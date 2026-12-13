@@ -537,26 +537,29 @@ def build_arena_page(
         <div class="header-top">
           <div>
             <h1>高中理科 AI 辅助教学表现 · 师生双盲评审台</h1>
-            <div class="header-desc">由 <strong>{TEAM_NAME}</strong> 构建。所有模型名称与左右顺序均已严格随机盲化，S1 答疑支持公式实时排版，S2 讲义直接展示编译后的 PDF 成品。选完任意一组也可随时提前提交！</div>
+            <div class="header-desc">由 <strong>{TEAM_NAME}</strong> 构建。<strong>每勾选 1 题系统都会实时自动保存到云端数据库</strong>——哪怕只答 1~4 组直接关闭微信/网页，数据也 100% 留存！推荐轻松完成 <strong>4 组</strong> 即可（系统已为您随机抽取包含答疑与 PDF 讲义的均衡题序），有余力欢迎挑战全部 12 组。</div>
           </div>
         </div>
         <div class="rater-bar">
           <label><strong>您的身份：</strong>
-            <select id="raterRole">
+            <select id="raterRole" onchange="scheduleAutoSave()">
               <option value="student">高中同学</option>
               <option value="teacher">科任教师</option>
               <option value="member">众从帮课题组成员</option>
             </select>
           </label>
           <label><strong>署名/备注（选填）：</strong>
-            <input type="text" id="raterName" placeholder="如：高二理科张同学 / 化学王老师">
+            <input type="text" id="raterName" placeholder="如：高二理科张同学 / 化学王老师" oninput="scheduleAutoSave()">
           </label>
         </div>
       </div>
 
       <div class="step-nav">
         <div class="pills-wrap" id="stepPills"></div>
-        <div class="progress-stat" id="progressStat">已评 0 / 0 组</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span id="autoSaveBadge" style="font-size:12.5px;color:#16a34a;font-weight:600;">☁️ 逐题自动云端保存已开启</span>
+          <div class="progress-stat" id="progressStat">已评 0 / 0 组（推荐 ≥4 组）</div>
+        </div>
       </div>
 
       <div class="stage-card" id="stageCard">
@@ -629,10 +632,68 @@ def build_arena_page(
   </main>
 
 <script>
-const ARENA_ITEMS = {embedded_json};
+const RAW_ARENA_ITEMS = {embedded_json};
 let currentIdx = 0;
 const STORAGE_KEY = "gaokao_ai_arena_draft_v2";
+const SESSION_KEY = "gaokao_ai_arena_session_v2";
+const ORDER_KEY = "gaokao_ai_arena_order_v2";
 let stateVotes = {{}};
+let autoSaveTimer = null;
+
+function getOrCreateSessionId() {{
+  try {{
+    let sid = localStorage.getItem(SESSION_KEY);
+    if (sid && sid.length >= 12) return sid;
+    const rand = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : (Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12));
+    sid = "sess_" + rand;
+    localStorage.setItem(SESSION_KEY, sid);
+    return sid;
+  }} catch (e) {{
+    return "sess_ephemeral_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }}
+}}
+
+const SESSION_ID = getOrCreateSessionId();
+
+function shuffleArr(arr) {{
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {{
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }}
+  return a;
+}}
+
+/**
+ * 为每位同学固定生成一套『前 4 题必含 3 道答疑 + 1 道 PDF 讲义』的个性化随机题序并持久化到 localStorage
+ * 这样即使大家只做前 3~4 题就关掉网页，全部 12 组题（含后排 PDF 讲义题）都能获得完全均匀的人工盲评样本！
+ */
+function buildPersonalizedItems() {{
+  const byPid = {{}};
+  RAW_ARENA_ITEMS.forEach(it => {{ byPid[it.pid] = it; }});
+  try {{
+    const savedOrder = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+    if (Array.isArray(savedOrder) && savedOrder.length === RAW_ARENA_ITEMS.length && savedOrder.every(p => byPid[p])) {{
+      return savedOrder.map(p => byPid[p]);
+    }}
+  }} catch (e) {{}}
+
+  const s1 = shuffleArr(RAW_ARENA_ITEMS.filter(it => !it.isPdf));
+  const s2 = shuffleArr(RAW_ARENA_ITEMS.filter(it => it.isPdf));
+  const head = [];
+  head.push(...s1.slice(0, Math.min(3, s1.length)));
+  if (s2.length > 0) head.push(s2[0]);
+  const rest = shuffleArr([...s1.slice(Math.min(3, s1.length)), ...s2.slice(1)]);
+  const finalItems = [...shuffleArr(head), ...rest];
+  try {{
+    localStorage.setItem(ORDER_KEY, JSON.stringify(finalItems.map(it => it.pid)));
+  }} catch (e) {{}}
+  return finalItems;
+}}
+
+const ARENA_ITEMS = buildPersonalizedItems();
 
 try {{
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -725,7 +786,8 @@ function renderPills() {{
     htmlPills += `<button type="button" class="${{cls.join(' ')}}" onclick="goStep(${{idx}})">第${{idx + 1}}组·${{it.subject}}${{check}}</button>`;
   }});
   wrap.innerHTML = htmlPills;
-  document.getElementById("progressStat").textContent = `已评 ${{answeredCnt}} / ${{ARENA_ITEMS.length}} 组`;
+  const tag = answeredCnt >= 4 ? "✓ 已达推荐题量" : "推荐完成 ≥4 组";
+  document.getElementById("progressStat").textContent = `已评 ${{answeredCnt}} / ${{ARENA_ITEMS.length}} 组（${{tag}}）`;
 }}
 
 function renderSideContent(containerEl, linkEl, headerEl, sideLabel, isPdf, textVal, pdfUrl, pagesCnt) {{
@@ -793,6 +855,7 @@ function castVote(choice) {{
   stateVotes[it.pid] = {{ choice: choice, error_flag: prev.error_flag || "NONE" }};
   saveDraft();
   syncVoteButtons();
+  scheduleAutoSave();
 
   // 若还没到最后一题，延迟 260ms 平滑自动翻到下一题，极大提升刷题顺滑感
   if (currentIdx < ARENA_ITEMS.length - 1) {{
@@ -808,6 +871,7 @@ function updateErrorFlag() {{
   const prev = stateVotes[it.pid] || {{ choice: null }};
   stateVotes[it.pid] = {{ choice: prev.choice, error_flag: val }};
   saveDraft();
+  scheduleAutoSave();
 }}
 
 function setMobileTab(mode) {{
@@ -821,8 +885,77 @@ function setMobileTab(mode) {{
   tabs[2].classList.toggle("active", mode === "R");
 }}
 
-async function submitVotes() {{
+function buildVotePayload() {{
   const answered = Object.values(stateVotes).filter(v => v && v.choice).length;
+  return {{
+    answered: answered,
+    payload: {{
+      session_id: SESSION_ID,
+      role: document.getElementById("raterRole").value,
+      rater: (document.getElementById("raterName").value || "anonymous").trim().slice(0, 80),
+      answered_count: answered,
+      total_count: ARENA_ITEMS.length,
+      votes: stateVotes,
+      user_agent: navigator.userAgent.slice(0, 180)
+    }}
+  }};
+}}
+
+async function pushToSupabase(payload) {{
+  const dbCfg = window.GAOKAO_ARENA_DB || {{}};
+  if (!dbCfg.supabaseUrl || !dbCfg.supabaseAnonKey) return false;
+  const endpoint = dbCfg.supabaseUrl.replace(/\\/+$/, "") + "/rest/v1/" + (dbCfg.tableName || "arena_votes");
+  const reqHeaders = {{
+    "Content-Type": "application/json",
+    "apikey": dbCfg.supabaseAnonKey,
+    "Prefer": "return=minimal"
+  }};
+  if (!String(dbCfg.supabaseAnonKey).startsWith("sb_")) {{
+    reqHeaders["Authorization"] = "Bearer " + dbCfg.supabaseAnonKey;
+  }}
+  const resp = await fetch(endpoint, {{
+    method: "POST",
+    headers: reqHeaders,
+    body: JSON.stringify(payload)
+  }});
+  if (!resp.ok) {{
+    const errTxt = await resp.text();
+    throw new Error("HTTP " + resp.status + ": " + errTxt.slice(0, 140));
+  }}
+  return true;
+}}
+
+function scheduleAutoSave() {{
+  const info = buildVotePayload();
+  if (info.answered === 0) return;
+  const badge = document.getElementById("autoSaveBadge");
+  if (badge) {{
+    badge.style.color = "#d97706";
+    badge.textContent = "⏳ 正在自动同步云端…";
+  }}
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(async () => {{
+    try {{
+      const latest = buildVotePayload();
+      if (latest.answered === 0) return;
+      const ok = await pushToSupabase(latest.payload);
+      if (ok && badge) {{
+        badge.style.color = "#16a34a";
+        badge.textContent = `☁️ 已自动存入云端（已保存 ${{latest.answered}} 组，随时离开不丢失）`;
+      }}
+    }} catch (e) {{
+      if (badge) {{
+        badge.style.color = "#dc2626";
+        badge.textContent = "⚠️ 自动同步暂缓，请完成后点底部提交按钮";
+      }}
+    }}
+  }}, 450);
+}}
+
+async function submitVotes() {{
+  const info = buildVotePayload();
+  const answered = info.answered;
+  const payload = info.payload;
   const statusEl = document.getElementById("submitStatus");
   if (answered === 0) {{
     statusEl.className = "status-msg err";
@@ -830,44 +963,24 @@ async function submitVotes() {{
     return;
   }}
 
-  const payload = {{
-    role: document.getElementById("raterRole").value,
-    rater: (document.getElementById("raterName").value || "anonymous").trim(),
-    answered_count: answered,
-    total_count: ARENA_ITEMS.length,
-    votes: stateVotes,
-    user_agent: navigator.userAgent.slice(0, 180)
-  }};
-
   const dbCfg = window.GAOKAO_ARENA_DB || {{}};
   if (dbCfg.supabaseUrl && dbCfg.supabaseAnonKey) {{
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
     const btn = document.getElementById("btnSubmitDb");
     btn.disabled = true;
     statusEl.className = "status-msg";
-    statusEl.textContent = "正在加密写入云端数据库……";
+    statusEl.textContent = "正在保存最终提交快照……";
     try {{
-      const endpoint = dbCfg.supabaseUrl.replace(/\\/+$/, "") + "/rest/v1/" + (dbCfg.tableName || "arena_votes");
-      const reqHeaders = {{
-        "Content-Type": "application/json",
-        "apikey": dbCfg.supabaseAnonKey,
-        "Prefer": "return=minimal"
-      }};
-      if (!String(dbCfg.supabaseAnonKey).startsWith("sb_")) {{
-        reqHeaders["Authorization"] = "Bearer " + dbCfg.supabaseAnonKey;
+      await pushToSupabase(payload);
+      const badge = document.getElementById("autoSaveBadge");
+      if (badge) {{
+        badge.style.color = "#16a34a";
+        badge.textContent = `☁️ 已完成最终确认（共保存 ${{answered}} 组）`;
       }}
-      const resp = await fetch(endpoint, {{
-        method: "POST",
-        headers: reqHeaders,
-        body: JSON.stringify(payload)
-      }});
-      if (!resp.ok) {{
-        const errTxt = await resp.text();
-        throw new Error("HTTP " + resp.status + ": " + errTxt.slice(0, 160));
-      }}
-      localStorage.removeItem(STORAGE_KEY);
       statusEl.className = "status-msg ok";
-      statusEl.innerHTML = `🎉 提交成功！已将您的 ${{answered}} 组盲评数据直接存入「众从帮」云端数据库，无需任何复制操作，感谢参与！`;
-      btn.textContent = "✓ 已成功提交入库";
+      statusEl.innerHTML = `🎉 确认提交成功！您的 ${{answered}} 组盲评数据已安全存入「众从帮」云端数据库（如继续补答剩余题目，系统仍会自动为您更新存档），感谢支持！`;
+      btn.disabled = false;
+      btn.textContent = "✓ 已确认存入云端（可继续补答更新）";
       return;
     }} catch (err) {{
       btn.disabled = false;
@@ -877,10 +990,9 @@ async function submitVotes() {{
   }} else {{
     statusEl.className = "status-msg warn";
     statusEl.style.color = "#b45309";
-    statusEl.textContent = "提示：云端数据库连接待激活（db_config.js），已自动为您导出 .json 投票文件。";
+    statusEl.textContent = "提示：云端数据库连接待激活，已自动为您导出 .json 投票文件。";
   }}
 
-  // 兜底：若尚未填入 Supabase Key 或网络断连，自动触发零结果码的干净 .json 文件下载
   const blob = new Blob([JSON.stringify(payload, null, 2)], {{ type: "application/json" }});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

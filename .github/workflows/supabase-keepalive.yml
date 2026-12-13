@@ -1,0 +1,26 @@
+name: Supabase Free-Tier Keepalive
+
+on:
+  schedule:
+    # 每 3 天（UTC 03:17，即北京时间 11:17）执行一次真实数据库写入心跳，远小于 Supabase 免费版 7 天无活动休眠阈值
+    - cron: '17 3 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Insert heartbeat row into Supabase Postgres
+        run: |
+          HTTP_STATUS=$(curl -sS -o /tmp/sb_resp.txt -w "%{http_code}" \
+            -X POST "https://qlgjkppkkiywmhtfoxvi.supabase.co/rest/v1/keepalive_heartbeat" \
+            -H "Content-Type: application/json" \
+            -H "apikey: sb_publishable_J0cfbtaJY_NVxKxOxzoLBA_kgZ9HdZB" \
+            -H "Prefer: return=minimal" \
+            -d '{"source":"github_actions_keepalive"}')
+          echo "Supabase heartbeat HTTP status: ${HTTP_STATUS}"
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            cat /tmp/sb_resp.txt
+            exit 1
+          fi

@@ -20,15 +20,39 @@ from typing import Any, Dict, List
 import urllib.request
 
 
+def deduplicate_by_session(subs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    由于前端开启了『每答1题自动后台增量存盘』，同一位答题人 (session_id) 会产生多条递增快照记录。
+    按 session_id 去重，仅保留每个会话 answered_count 最多 / 时间最新的一条最终快照！
+    """
+    by_sid: Dict[str, Dict[str, Any]] = {}
+    legacy_no_sid: List[Dict[str, Any]] = []
+    for s in subs:
+        sid = s.get("session_id")
+        if not sid:
+            legacy_no_sid.append(s)
+            continue
+        prev = by_sid.get(sid)
+        if prev is None:
+            by_sid[sid] = s
+        else:
+            cur_key = (int(s.get("answered_count", 0)), str(s.get("created_at", "")))
+            prev_key = (int(prev.get("answered_count", 0)), str(prev.get("created_at", "")))
+            if cur_key >= prev_key:
+                by_sid[sid] = s
+    return list(by_sid.values()) + legacy_no_sid
+
+
 def fetch_supabase_submissions(supabase_url: str, api_key: str, table: str = "arena_votes") -> List[Dict[str, Any]]:
-    url = f"{supabase_url.rstrip('/')}/rest/v1/{table}?select=*"
+    url = f"{supabase_url.rstrip('/')}/rest/v1/{table}?select=*&order=created_at.asc"
     headers = {"apikey": api_key}
     if not api_key.startswith("sb_"):
         headers["Authorization"] = f"Bearer {api_key}"
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         rows = json.loads(resp.read().decode("utf-8"))
-        return [r for r in rows if isinstance(r, dict) and isinstance(r.get("votes"), dict)]
+        valid = [r for r in rows if isinstance(r, dict) and isinstance(r.get("votes"), dict)]
+        return deduplicate_by_session(valid)
 
 
 def parse_submissions(input_path: Path) -> List[Dict[str, Any]]:
