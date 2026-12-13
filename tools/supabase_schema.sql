@@ -2,20 +2,31 @@
 create table if not exists public.arena_votes (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  role text not null default 'student',
-  rater text not null default 'anonymous',
-  answered_count int not null default 0,
-  total_count int not null default 0,
-  votes jsonb not null,
-  user_agent text
+  role text not null default 'student' check (role in ('student', 'teacher', 'member')),
+  rater text not null default 'anonymous' check (char_length(rater) between 1 and 80),
+  answered_count integer not null check (answered_count between 1 and 50),
+  total_count integer not null check (total_count between 1 and 50 and answered_count <= total_count),
+  votes jsonb not null check (jsonb_typeof(votes) = 'object' and pg_column_size(votes) <= 16384),
+  user_agent text check (user_agent is null or char_length(user_agent) <= 250)
 );
 
--- 开启行级安全 (RLS)：允许网页匿名访客一键写入 (INSERT)，禁止公开读取/篡改/删除他人投票
+comment on table public.arena_votes is 'Gaokao-AI-Arena human blind evaluation submissions (众从帮课题实验组)';
+
 alter table public.arena_votes enable row level security;
 
-drop policy if exists "Allow anonymous insert votes" on public.arena_votes;
-create policy "Allow anonymous insert votes"
+revoke all on table public.arena_votes from anon, authenticated;
+grant usage on schema public to anon;
+grant insert (role, rater, answered_count, total_count, votes, user_agent) on table public.arena_votes to anon;
+
+drop policy if exists "anon_submit_valid_arena_vote" on public.arena_votes;
+create policy "anon_submit_valid_arena_vote"
   on public.arena_votes
   for insert
   to anon
-  with check (true);
+  with check (
+    role in ('student', 'teacher', 'member')
+    and answered_count >= 1
+    and answered_count <= total_count
+    and total_count <= 50
+    and jsonb_typeof(votes) = 'object'
+  );

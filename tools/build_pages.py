@@ -847,14 +847,17 @@ async function submitVotes() {{
     statusEl.textContent = "正在加密写入云端数据库……";
     try {{
       const endpoint = dbCfg.supabaseUrl.replace(/\\/+$/, "") + "/rest/v1/" + (dbCfg.tableName || "arena_votes");
+      const reqHeaders = {{
+        "Content-Type": "application/json",
+        "apikey": dbCfg.supabaseAnonKey,
+        "Prefer": "return=minimal"
+      }};
+      if (!String(dbCfg.supabaseAnonKey).startsWith("sb_")) {{
+        reqHeaders["Authorization"] = "Bearer " + dbCfg.supabaseAnonKey;
+      }}
       const resp = await fetch(endpoint, {{
         method: "POST",
-        headers: {{
-          "Content-Type": "application/json",
-          "apikey": dbCfg.supabaseAnonKey,
-          "Authorization": "Bearer " + dbCfg.supabaseAnonKey,
-          "Prefer": "return=minimal"
-        }},
+        headers: reqHeaders,
         body: JSON.stringify(payload)
       }});
       if (!resp.ok) {{

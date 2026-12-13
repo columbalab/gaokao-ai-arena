@@ -22,13 +22,10 @@ import urllib.request
 
 def fetch_supabase_submissions(supabase_url: str, api_key: str, table: str = "arena_votes") -> List[Dict[str, Any]]:
     url = f"{supabase_url.rstrip('/')}/rest/v1/{table}?select=*"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "apikey": api_key,
-            "Authorization": f"Bearer {api_key}",
-        },
-    )
+    headers = {"apikey": api_key}
+    if not api_key.startswith("sb_"):
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         rows = json.loads(resp.read().decode("utf-8"))
         return [r for r in rows if isinstance(r, dict) and isinstance(r.get("votes"), dict)]
