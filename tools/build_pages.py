@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-GitHub Pages 静态站点打包生成器 (`tools/build_pages.py`)
+GitHub Pages 静态站点打包生成器 (`tools/build_pages.py` v2.2)
 
-从本地评测运行目录 (如 `runs/swarm_gemini4_wave1`) 提取脱敏后的榜单、编译产物 PDF 与 `.tex` 源码，
-以及已盲化的师生双盲对比题卡，一键构建可直接部署至 GitHub Pages 的 `docs/` 文件夹：
-  - `docs/.nojekyll`
-  - `docs/index.html`  (「众从帮」课题实验组 · 评测总榜与在线 PDF 样卷预览门户)
-  - `docs/arena.html`  (「众从帮」课题实验组 · 师生零服务器双盲评审台，绝不含揭盲密钥)
-  - `docs/pdfs/*.pdf`  (实机 XeLaTeX 编译出的高清 PDF 讲义，使用站内相对路径)
-  - `docs/tex/*.tex`   (对应 `.tex` 源码)
-
-安全保证：
-  1. 绝不拷贝 `.secret_map.json` 或 `human_arena_key.json` 到 `docs/`；
-  2. 自动剥离一切本机绝对路径（如 `C:\\Users\\...`），全部转为 `./pdfs/...` 相对路径。
+核心特性：
+  1. `docs/index.html`  —— 「众从帮」课题实验组评测总榜 + 14 份实机编译 PDF 样卷直读
+  2. `docs/arena.html`  —— 沉浸式单题分页双盲评审台：
+     - S1 答疑题：**保护数学公式的 Markdown + KaTeX 在线富文本排版渲染**（彻底告别裸 `###`、`**` 与公式下划线吞字）
+     - S2 讲义题：**匿名 PDF 在线并排内嵌阅读器 (`./blind_pdfs/Pxx_L.pdf`)**（彻底告别裸看 LaTeX 源码墙！）
+     - 提交体验：原生内置 **Supabase 云数据库一键直交接口**（配置 `docs/db_config.js` 后彻底无结果码，点一下直接入库）
 """
 
 from __future__ import annotations
@@ -30,29 +25,30 @@ REPO_URL = "https://github.com/columbalab/gaokao-ai-arena"
 TEAM_NAME = "「众从帮」课题实验组"
 
 
-KATEX_HEAD_SNIPPET = """
+FRONTEND_LIBS_HEAD = """
 <link rel="stylesheet" href="https://registry.npmmirror.com/katex/0.16.11/files/dist/katex.min.css"
       onerror="this.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'">
-<script defer src="https://registry.npmmirror.com/katex/0.16.11/files/dist/katex.min.js"></script>
-<script defer src="https://registry.npmmirror.com/katex/0.16.11/files/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\\\[',right:'\\\\]',display:true},{left:'\\\\(',right:'\\\\)',display:false}]});"></script>
+<script src="https://registry.npmmirror.com/marked/12.0.2/files/marked.min.js"
+        onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';document.head.appendChild(s);"></script>
+<script src="https://registry.npmmirror.com/katex/0.16.11/files/dist/katex.min.js"
+        onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';document.head.appendChild(s);"></script>
 """
 
 
 SHARED_NAV_CSS = """
-  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --accent:#2563eb; --accent-soft:#dbeafe; --good:#16a34a; --warn:#d97706; --bad:#dc2626; --border:#e2e8f0; }
+  :root { --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --accent:#2563eb; --accent-hover:#1d4ed8; --accent-soft:#dbeafe; --good:#16a34a; --warn:#d97706; --bad:#dc2626; --border:#e2e8f0; }
   * { box-sizing:border-box; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); margin:0; line-height:1.6; }
-  .topbar { background:#0f172a; color:#fff; padding:12px 24px; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(15,23,42,0.12); }
-  .topbar-inner { max-width:1260px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); margin:0; line-height:1.68; }
+  .topbar { background:#0f172a; color:#fff; padding:12px 24px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(15,23,42,0.15); }
+  .topbar-inner { max-width:1360px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; letter-spacing:0.01em; }
-  .brand-tag { background:#2563eb; color:#fff; font-size:12px; padding:2px 8px; border-radius:999px; font-weight:600; }
+  .brand-tag { background:#2563eb; color:#fff; font-size:12px; padding:2px 9px; border-radius:999px; font-weight:600; }
   .nav-links { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .nav-links a { color:#cbd5e1; text-decoration:none; font-size:13.5px; padding:6px 12px; border-radius:8px; transition:all 0.15s; }
   .nav-links a:hover { color:#fff; background:rgba(255,255,255,0.1); }
   .nav-links a.active { color:#fff; background:#2563eb; font-weight:600; }
-  .container { max-width:1260px; margin:0 auto; padding:26px 20px 48px; }
-  .footer { text-align:center; color:var(--muted); font-size:12.5px; padding:24px 12px; border-top:1px solid var(--border); margin-top:32px; }
+  .container { max-width:1360px; margin:0 auto; padding:24px 20px 64px; }
+  .footer { text-align:center; color:var(--muted); font-size:12.5px; padding:24px 12px; border-top:1px solid var(--border); margin-top:36px; }
 """
 
 
@@ -68,7 +64,7 @@ def _nav_bar(active: str) -> str:
       </div>
       <nav class="nav-links">
         <a href="./index.html" class="{idx_cls}">评测总榜 &amp; 在线 PDF 样卷</a>
-        <a href="./arena.html" class="{arn_cls}">师生双盲评审台 (Demo)</a>
+        <a href="./arena.html" class="{arn_cls}">师生双盲评审台</a>
         <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
       </nav>
     </div>
@@ -86,7 +82,7 @@ def load_prompts_map(dataset_path: Path) -> Dict[str, str]:
                 continue
             obj = json.loads(ln)
             turns = obj.get("turns") or []
-            mp[obj["id"]] = "\n\n【追问 / 第二视角】\n".join(turns)
+            mp[obj["id"]] = "\n\n---\n**【追问 / 第二视角】**\n".join(turns)
     return mp
 
 
@@ -148,14 +144,8 @@ def build_index_page(data: Dict[str, Any], docs_dir: Path) -> None:
             shutil.copy2(src_tex, texs_dir / rel_tex_name)
             links.append(f'<a href="./tex/{html.escape(rel_tex_name)}" target="_blank" class="pill">.tex 源码</a>')
 
-        # 清理任何可能夹带本地路径的注释文本
         raw_notes = r.get("judge_comments", []) + r.get("verify_notes", []) + r.get("tex_errors", [])[:2]
-        clean_notes = []
-        for n in raw_notes:
-            s = str(n)
-            if ":\\" in s or "Users" in s:
-                continue
-            clean_notes.append(s)
+        clean_notes = [str(n) for n in raw_notes if ":\\" not in str(n) and "Users" not in str(n)]
         comment_str = "；".join(clean_notes)
 
         detail_rows_html.append(f"""
@@ -190,7 +180,7 @@ def build_index_page(data: Dict[str, Any], docs_dir: Path) -> None:
   .card .k {{ font-size:12px; color:var(--muted); font-weight:600; }}
   .card .v {{ font-size:20px; font-weight:700; color:var(--accent); margin-top:4px; }}
   .section {{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:24px; overflow-x:auto; }}
-  h2 {{ margin:0 0 14px 0; font-size:17.5px; display:flex; align-items:center; justify-content:space-between; }}
+  h2 {{ margin:0 0 14px 0; font-size:17.5px; }}
   table {{ width:100%; border-collapse:collapse; font-size:13.5px; }}
   th, td {{ border-bottom:1px solid var(--border); padding:10px 10px; text-align:left; vertical-align:top; }}
   th {{ background:#f1f5f9; font-weight:600; white-space:nowrap; }}
@@ -324,6 +314,19 @@ def build_arena_page(
     seed: int = 202612,
 ) -> None:
     rng = random.Random(seed)
+    blind_pdfs_dir = docs_dir / "blind_pdfs"
+    if blind_pdfs_dir.exists():
+        shutil.rmtree(blind_pdfs_dir)
+    blind_pdfs_dir.mkdir(parents=True, exist_ok=True)
+
+    # 若 db_config.js 尚不存在，生成一个空模板（绝不覆盖已填好的 Supabase URL/Key）
+    db_cfg_file = docs_dir / "db_config.js"
+    if not db_cfg_file.exists():
+        db_cfg_file.write_text(
+            'window.GAOKAO_ARENA_DB = {\n  supabaseUrl: "",\n  supabaseAnonKey: "",\n  tableName: "arena_votes"\n};\n',
+            encoding="utf-8",
+        )
+
     details: List[Dict[str, Any]] = data.get("details") or []
     pw_matches: List[Dict[str, Any]] = data.get("pairwise_matches") or []
 
@@ -341,17 +344,25 @@ def build_arena_page(
         k = (cid, tuple(sorted([m1, m2])))
         if k in seen or cid not in by_case or m1 not in by_case[cid] or m2 not in by_case[cid]:
             continue
+        # S2 讲义题优先挑选两边都成功编译出 PDF 的对比组，确保师生直接并排阅读精美 PDF 成品！
+        if cid.startswith("S2_"):
+            p1 = by_case[cid][m1].get("pdf_path")
+            p2 = by_case[cid][m2].get("pdf_path")
+            if not (p1 and Path(p1).exists() and p2 and Path(p2).exists()):
+                continue
         seen.add(k)
         candidates_pool.append({"case_id": cid, "m1": m1, "m2": m2, "ai_winner": m["winner"]})
 
     s1_pool = [x for x in candidates_pool if x["case_id"].startswith("S1_")]
-    other_pool = [x for x in candidates_pool if not x["case_id"].startswith("S1_")]
+    s2_pool = [x for x in candidates_pool if x["case_id"].startswith("S2_")]
     rng.shuffle(s1_pool)
-    rng.shuffle(other_pool)
-    selected = (s1_pool[: max(1, int(max_pairs * 0.75))] + other_pool)[:max_pairs]
+    rng.shuffle(s2_pool)
+    s1_quota = min(len(s1_pool), max(1, int(max_pairs * 0.67)))
+    s2_quota = min(len(s2_pool), max_pairs - s1_quota)
+    selected = s1_pool[:s1_quota] + s2_pool[:s2_quota]
 
     secret_key = []
-    cards_html = []
+    client_items = []
 
     for idx, item in enumerate(selected, 1):
         cid = item["case_id"]
@@ -372,47 +383,42 @@ def build_arena_page(
             "ai_judge_choice": ai_side,
         })
 
-        sc_label = "日常答疑 (ChatBox)" if cid.startswith("S1_") else "讲义/探究册源码节选 (.tex)"
-        prompt_txt = prompts_map.get(cid, r_left["title"])[:1400]
+        is_s2 = cid.startswith("S2_")
+        left_pdf_rel = ""
+        right_pdf_rel = ""
+        if is_s2:
+            lp = Path(r_left["pdf_path"]) if r_left.get("pdf_path") else None
+            rp = Path(r_right["pdf_path"]) if r_right.get("pdf_path") else None
+            if lp and lp.exists():
+                shutil.copy2(lp, blind_pdfs_dir / f"{pid}_L.pdf")
+                left_pdf_rel = f"./blind_pdfs/{pid}_L.pdf"
+            if rp and rp.exists():
+                shutil.copy2(rp, blind_pdfs_dir / f"{pid}_R.pdf")
+                right_pdf_rel = f"./blind_pdfs/{pid}_R.pdf"
 
-        cards_html.append(f"""
-      <div class="match-card" data-pid="{pid}">
-        <div class="match-head">
-          <span class="badge">{html.escape(r_left['subject'])} · {html.escape(sc_label)}</span>
-          <strong>第 {idx}/{len(selected)} 组：{html.escape(r_left['title'])}</strong>
-        </div>
-        <div class="prompt-box"><strong>【学生提问 / 教研任务要求】</strong><div class="math-content">{html.escape(prompt_txt)}</div></div>
-        <div class="cols">
-          <div class="col">
-            <div class="col-title">匿名答卷【左】</div>
-            <div class="ans-body math-content">{html.escape(r_left['raw_text'][:4500])}</div>
-          </div>
-          <div class="col">
-            <div class="col-title">匿名答卷【右】</div>
-            <div class="ans-body math-content">{html.escape(r_right['raw_text'][:4500])}</div>
-          </div>
-        </div>
-        <div class="vote-bar">
-          <div class="q-group">
-            <span class="q-label">1. 教学适用度盲选：</span>
-            <label class="radio-pill"><input type="radio" name="win_{pid}" value="L"> 答卷【左】更好</label>
-            <label class="radio-pill"><input type="radio" name="win_{pid}" value="TIE"> 难分伯仲</label>
-            <label class="radio-pill"><input type="radio" name="win_{pid}" value="R"> 答卷【右】更好</label>
-          </div>
-          <div class="q-group">
-            <span class="q-label">2. 科学性排雷（选填）：</span>
-            <select id="err_{pid}">
-              <option value="NONE">均无明显科学硬伤</option>
-              <option value="L_ERR">答卷【左】有科学/超纲错误</option>
-              <option value="R_ERR">答卷【右】有科学/超纲错误</option>
-              <option value="BOTH_ERR">两边都有错误</option>
-            </select>
-          </div>
-        </div>
-      </div>""")
+        # 对 S2 的题干要求做精简友好展示（去掉冗长的 LaTeX 宏包工程硬性指令尾巴，让评审师生一眼看清教研主题）
+        raw_prompt = prompts_map.get(cid, r_left["title"])
+        if "【XeLaTeX 工程交付硬性规范" in raw_prompt:
+            raw_prompt = raw_prompt.split("【XeLaTeX 工程交付硬性规范", 1)[0].strip()
 
-    # 私密揭盲密钥只保存在本地 runs/ 目录（已被 .gitignore 拦截，绝不进入 docs/！）
+        client_items.append({
+            "pid": pid,
+            "idx": idx,
+            "subject": r_left["subject"],
+            "isPdf": is_s2,
+            "scenarioLabel": "讲义/探究册 PDF 成品对比" if is_s2 else "ChatBox 日常答疑排版对比",
+            "title": r_left["title"].replace(" (.tex)", ""),
+            "prompt": raw_prompt,
+            "leftText": "" if is_s2 else r_left["raw_text"],
+            "rightText": "" if is_s2 else r_right["raw_text"],
+            "leftPdf": left_pdf_rel,
+            "rightPdf": right_pdf_rel,
+            "leftPages": r_left.get("page_count", 0),
+            "rightPages": r_right.get("page_count", 0),
+        })
+
     key_save_path.write_text(json.dumps(secret_key, ensure_ascii=False, indent=2), encoding="utf-8")
+    embedded_json = json.dumps(client_items, ensure_ascii=False).replace("</", "<\\/")
 
     arena_html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -420,118 +426,474 @@ def build_arena_page(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>师生双盲评审台 · Gaokao-AI-Arena ({TEAM_NAME})</title>
-{KATEX_HEAD_SNIPPET}
+{FRONTEND_LIBS_HEAD}
+<script src="./db_config.js"></script>
 <style>
 {SHARED_NAV_CSS}
-  .intro-card {{ background:#fff; border-radius:12px; padding:20px 24px; margin-bottom:20px; border:1px solid var(--border); }}
-  .intro-card h1 {{ margin:0 0 6px 0; font-size:21px; }}
-  .meta-row {{ display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; align-items:center; font-size:14px; }}
-  .meta-row input, .meta-row select {{ padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; }}
-  .match-card {{ background:#fff; border-radius:12px; padding:18px 20px; margin-bottom:20px; border:1px solid var(--border); box-shadow:0 1px 2px rgba(0,0,0,0.02); }}
-  .match-head {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:15.5px; }}
-  .badge {{ background:var(--accent-soft); color:#1d4ed8; font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; }}
-  .prompt-box {{ background:#f8fafc; border-left:4px solid #3b82f6; padding:10px 14px; border-radius:6px; font-size:13.5px; margin-bottom:14px; white-space:pre-wrap; }}
-  .cols {{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }}
-  @media (max-width:860px) {{ .cols {{ grid-template-columns:1fr; }} }}
-  .col {{ border:1px solid var(--border); border-radius:8px; background:#fcfcfd; display:flex; flex-direction:column; }}
-  .col-title {{ background:#f1f5f9; padding:8px 12px; font-weight:600; font-size:13.5px; border-bottom:1px solid var(--border); }}
-  .ans-body {{ padding:12px 14px; font-size:13.5px; max-height:420px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }}
-  .vote-bar {{ margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:14px; }}
-  .q-group {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
-  .q-label {{ font-weight:600; color:#1e293b; }}
-  .radio-pill {{ background:#f8fafc; border:1px solid #cbd5e1; padding:4px 10px; border-radius:999px; cursor:pointer; user-select:none; font-size:13px; }}
-  .radio-pill:hover {{ border-color:var(--accent); }}
-  .submit-box {{ background:#fff; border-radius:12px; padding:22px 24px; border:2px solid var(--accent); text-align:center; }}
-  button.btn {{ background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:14.5px; font-weight:600; cursor:pointer; margin:6px; }}
-  button.btn.sec {{ background:#0f172a; }}
-  textarea#outCode {{ width:100%; height:84px; margin-top:12px; font-family:monospace; font-size:12px; padding:8px; border-radius:6px; border:1px solid #cbd5e1; }}
+  .arena-shell {{ display:flex; flex-direction:column; gap:16px; }}
+  .header-panel {{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 22px; box-shadow:0 1px 3px rgba(15,23,42,0.03); }}
+  .header-top {{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; }}
+  .header-top h1 {{ margin:0; font-size:20px; }}
+  .header-desc {{ font-size:13.5px; color:#475569; margin-top:4px; }}
+  .rater-bar {{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid #f1f5f9; font-size:13.5px; }}
+  .rater-bar select, .rater-bar input {{ padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff; }}
+
+  /* 顶部题号胶囊进度导航 */
+  .step-nav {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 16px; }}
+  .pills-wrap {{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }}
+  .step-pill {{ border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all 0.15s; }}
+  .step-pill:hover {{ border-color:var(--accent); color:var(--accent); }}
+  .step-pill.current {{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 2px 6px rgba(37,99,235,0.25); }}
+  .step-pill.done {{ background:#dcfce7; border-color:#86efac; color:#166534; }}
+  .step-pill.done.current {{ background:var(--accent); border-color:var(--accent); color:#fff; }}
+  .progress-stat {{ font-size:13px; color:var(--muted); font-weight:600; }}
+
+  /* 题目与并排答卷主舞台 */
+  .stage-card {{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 22px; box-shadow:0 2px 8px rgba(15,23,42,0.03); }}
+  .stage-head {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:12px; }}
+  .stage-title-group {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+  .badge {{ background:var(--accent-soft); color:#1d4ed8; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; }}
+  .badge.pdf {{ background:#fef3c7; color:#b45309; }}
+  .stage-title {{ font-size:17px; font-weight:700; color:#0f172a; }}
+
+  .prompt-collapse {{ background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid var(--accent); border-radius:10px; padding:12px 16px; margin-bottom:18px; }}
+  .prompt-label {{ font-size:12.5px; font-weight:700; color:#1e40af; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; display:flex; justify-content:space-between; }}
+  .prompt-body {{ font-size:14px; color:#1e293b; }}
+
+  /* 移动端单列切换器 */
+  .mobile-tabs {{ display:none; gap:8px; margin-bottom:12px; }}
+  .m-tab {{ flex:1; text-align:center; padding:8px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:600; font-size:13.5px; cursor:pointer; }}
+  .m-tab.active {{ background:var(--accent); color:#fff; border-color:var(--accent); }}
+  @media (max-width:900px) {{
+    .mobile-tabs {{ display:flex; }}
+    .arena-cols.mode-L .col-R {{ display:none; }}
+    .arena-cols.mode-R .col-L {{ display:none; }}
+  }}
+
+  .arena-cols {{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; }}
+  @media (max-width:900px) {{ .arena-cols {{ grid-template-columns:1fr; }} }}
+
+  .ans-col {{ border:1.5px solid #e2e8f0; border-radius:12px; background:#ffffff; display:flex; flex-direction:column; overflow:hidden; transition:border-color 0.2s, box-shadow 0.2s; }}
+  .ans-col.selected-win {{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,0.12); }}
+  .ans-col-header {{ background:#f8fafc; padding:10px 16px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:14px; color:#0f172a; }}
+  .open-pdf-btn {{ font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; background:#eff6ff; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; }}
+  .open-pdf-btn:hover {{ background:#dbeafe; }}
+
+  /* 富文本 Markdown + KaTeX 精排样式 */
+  .md-rendered {{ padding:18px 20px; font-size:14.5px; line-height:1.78; color:#1e293b; overflow-x:auto; }}
+  .md-rendered > *:first-child {{ margin-top:0; }}
+  .md-rendered > *:last-child {{ margin-bottom:0; }}
+  .md-rendered h1, .md-rendered h2, .md-rendered h3, .md-rendered h4 {{ color:#0f172a; line-height:1.4; margin:1.15em 0 0.5em; font-weight:700; }}
+  .md-rendered h1, .md-rendered h2 {{ font-size:16.5px; border-bottom:1px solid #f1f5f9; padding-bottom:6px; }}
+  .md-rendered h3 {{ font-size:15.5px; color:#1e3a8a; }}
+  .md-rendered h4 {{ font-size:14.5px; }}
+  .md-rendered p {{ margin:0.65em 0; }}
+  .md-rendered ul, .md-rendered ol {{ margin:0.6em 0; padding-left:1.45em; }}
+  .md-rendered li {{ margin:0.32em 0; }}
+  .md-rendered strong {{ color:#0f172a; font-weight:700; }}
+  .md-rendered blockquote {{ margin:0.85em 0; padding:10px 14px; background:#eff6ff; border-left:4px solid #3b82f6; border-radius:0 8px 8px 0; color:#1e3a8a; font-size:13.8px; }}
+  .md-rendered hr {{ border:none; border-top:2px dashed #cbd5e1; margin:1.4em 0; }}
+  .md-rendered pre {{ background:#0f172a; color:#f8fafc; padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:12.5px; line-height:1.5; }}
+  .md-rendered code {{ background:#f1f5f9; color:#be123c; padding:1px 5px; border-radius:4px; font-size:0.9em; }}
+  .md-rendered pre code {{ background:transparent; color:inherit; padding:0; }}
+  .md-rendered table {{ width:100%; border-collapse:collapse; margin:0.9em 0; font-size:13.5px; }}
+  .md-rendered th, .md-rendered td {{ border:1px solid #cbd5e1; padding:7px 10px; text-align:left; }}
+  .md-rendered th {{ background:#f8fafc; font-weight:700; }}
+  .katex-display {{ overflow-x:auto; overflow-y:hidden; padding:4px 0; margin:0.75em 0 !important; }}
+  .turn2-divider {{ display:inline-block; background:#dbeafe; color:#1e40af; font-weight:700; font-size:12.5px; padding:3px 10px; border-radius:6px; margin:8px 0 4px; }}
+
+  /* PDF 内嵌阅读窗 */
+  .pdf-viewer-wrap {{ width:100%; height:720px; background:#525659; display:flex; flex-direction:column; }}
+  .pdf-frame {{ width:100%; height:100%; border:none; }}
+
+  /* 粘性底部投票操作栏 */
+  .sticky-vote-bar {{ position:sticky; bottom:12px; z-index:80; background:rgba(255,255,255,0.96); backdrop-filter:blur(8px); border:1.5px solid #cbd5e1; border-radius:14px; padding:14px 20px; margin-top:18px; box-shadow:0 8px 24px rgba(15,23,42,0.10); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }}
+  .vote-btns {{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }}
+  .v-btn {{ border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:10px; cursor:pointer; transition:all 0.15s; }}
+  .v-btn:hover {{ border-color:var(--accent); color:var(--accent); background:#f8fafc; }}
+  .v-btn.active {{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 3px 10px rgba(37,99,235,0.28); }}
+  .err-and-nav {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }}
+  .err-select {{ padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; background:#f8fafc; color:#334155; }}
+  .nav-btn {{ border:1px solid #cbd5e1; background:#f1f5f9; color:#0f172a; font-weight:600; font-size:13.5px; padding:8px 14px; border-radius:8px; cursor:pointer; }}
+  .nav-btn:hover:not(:disabled) {{ background:#e2e8f0; }}
+  .nav-btn:disabled {{ opacity:0.45; cursor:not-allowed; }}
+  .nav-btn.primary {{ background:#0f172a; color:#fff; border-color:#0f172a; }}
+
+  /* 提交面板 */
+  .submit-card {{ background:#fff; border:2px solid var(--accent); border-radius:14px; padding:24px; text-align:center; }}
+  .submit-main-btn {{ background:var(--good); color:#fff; border:none; border-radius:10px; padding:12px 32px; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(22,163,74,0.25); transition:transform 0.1s, background 0.15s; }}
+  .submit-main-btn:hover {{ background:#15803d; transform:translateY(-1px); }}
+  .submit-main-btn:disabled {{ opacity:0.6; cursor:wait; }}
+  .status-msg {{ margin-top:12px; font-size:14px; font-weight:600; }}
+  .status-msg.ok {{ color:var(--good); }}
+  .status-msg.err {{ color:var(--bad); }}
 </style>
 </head>
 <body>
   {_nav_bar("arena")}
   <main class="container">
-    <div class="intro-card">
-      <h1>高中理科 AI 辅助教学表现 · 师生双盲评审台</h1>
-      <div style="font-size:13.5px;color:#475569;">欢迎参与 <strong>{TEAM_NAME}</strong> 课题人—机一致性校准实验！以下所有答卷均已隐去模型名称并随机打乱左右顺序（公开仓库中不包含揭盲表，确保严格双盲）。每题只需凭您的真实教学/学习体感勾选更优一方，全程约需 5~8 分钟。</div>
-      <div class="meta-row">
-        <label>您的身份：
-          <select id="raterRole">
-            <option value="student">高中同学</option>
-            <option value="teacher">科任教师</option>
-            <option value="member">众从帮课题组成员</option>
-          </select>
-        </label>
-        <label>昵称或编号（选填）：<input type="text" id="raterName" placeholder="例如：高二理科A同学 / 物理李老师"></label>
+    <div class="arena-shell">
+      <div class="header-panel">
+        <div class="header-top">
+          <div>
+            <h1>高中理科 AI 辅助教学表现 · 师生双盲评审台</h1>
+            <div class="header-desc">由 <strong>{TEAM_NAME}</strong> 构建。所有模型名称与左右顺序均已严格随机盲化，S1 答疑支持公式实时排版，S2 讲义直接展示编译后的 PDF 成品。选完任意一组也可随时提前提交！</div>
+          </div>
+        </div>
+        <div class="rater-bar">
+          <label><strong>您的身份：</strong>
+            <select id="raterRole">
+              <option value="student">高中同学</option>
+              <option value="teacher">科任教师</option>
+              <option value="member">众从帮课题组成员</option>
+            </select>
+          </label>
+          <label><strong>署名/备注（选填）：</strong>
+            <input type="text" id="raterName" placeholder="如：高二理科张同学 / 化学王老师">
+          </label>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <div class="pills-wrap" id="stepPills"></div>
+        <div class="progress-stat" id="progressStat">已评 0 / 0 组</div>
+      </div>
+
+      <div class="stage-card" id="stageCard">
+        <div class="stage-head">
+          <div class="stage-title-group">
+            <span class="badge" id="stageBadge"></span>
+            <span class="stage-title" id="stageTitle"></span>
+          </div>
+        </div>
+
+        <div class="prompt-collapse">
+          <div class="prompt-label"><span>学生提问 / 教研任务要求</span></div>
+          <div class="prompt-body md-rendered" id="stagePrompt" style="padding:0;"></div>
+        </div>
+
+        <div class="mobile-tabs" id="mobileTabs">
+          <div class="m-tab active" onclick="setMobileTab('BOTH')">双栏对照</div>
+          <div class="m-tab" onclick="setMobileTab('L')">只看【答卷左】</div>
+          <div class="m-tab" onclick="setMobileTab('R')">只看【答卷右】</div>
+        </div>
+
+        <div class="arena-cols" id="arenaCols">
+          <div class="ans-col col-L" id="colLeft">
+            <div class="ans-col-header">
+              <span id="leftHeaderLabel">匿名答卷【左】</span>
+              <a id="leftPdfLink" class="open-pdf-btn" href="#" target="_blank" style="display:none;">全屏打开 PDF ↗</a>
+            </div>
+            <div id="leftBody"></div>
+          </div>
+          <div class="ans-col col-R" id="colRight">
+            <div class="ans-col-header">
+              <span id="rightHeaderLabel">匿名答卷【右】</span>
+              <a id="rightPdfLink" class="open-pdf-btn" href="#" target="_blank" style="display:none;">全屏打开 PDF ↗</a>
+            </div>
+            <div id="rightBody"></div>
+          </div>
+        </div>
+
+        <div class="sticky-vote-bar">
+          <div class="vote-btns">
+            <button type="button" class="v-btn" id="btnWinL" onclick="castVote('L')">👈 答卷【左】更好</button>
+            <button type="button" class="v-btn" id="btnWinTIE" onclick="castVote('TIE')">🤝 难分伯仲</button>
+            <button type="button" class="v-btn" id="btnWinR" onclick="castVote('R')">答卷【右】更好 👉</button>
+          </div>
+          <div class="err-and-nav">
+            <select class="err-select" id="errSelect" onchange="updateErrorFlag()">
+              <option value="NONE">科学性排雷：均无明显错误</option>
+              <option value="L_ERR">⚠️ 答卷【左】有科学/超纲错误</option>
+              <option value="R_ERR">⚠️ 答卷【右】有科学/超纲错误</option>
+              <option value="BOTH_ERR">⚠️ 两边都有科学错误</option>
+            </select>
+            <button type="button" class="nav-btn" id="btnPrev" onclick="goStep(currentIdx - 1)">← 上一组</button>
+            <button type="button" class="nav-btn primary" id="btnNext" onclick="goStep(currentIdx + 1)">下一组 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-card" id="submitCard">
+        <div style="font-size:15px;margin-bottom:12px;color:#1e293b;" id="submitHint">
+          完成任意题目评测后，点击下方按钮即可一键提交您的盲评结果：
+        </div>
+        <button type="button" class="submit-main-btn" id="btnSubmitDb" onclick="submitVotes()">🚀 一键提交双盲评审结果</button>
+        <div class="status-msg" id="submitStatus"></div>
       </div>
     </div>
 
-    {''.join(cards_html)}
-
-    <div class="submit-box">
-      <div style="margin-bottom:8px;">完成勾选后点击下方按钮，将自动生成的 <code>ARENA_V1:...</code> 结果码<strong>直接粘贴发给「众从帮」课题组同学</strong>即可（零注册、零隐私收集）：</div>
-      <button class="btn" onclick="exportCode(true)">生成并一键复制结果码</button>
-      <button class="btn sec" onclick="downloadJson()">下载 .json 投票文件</button>
-      <textarea id="outCode" readonly placeholder="点击上方按钮后，您的加密盲评结果码会出现在此处……"></textarea>
-    </div>
-
     <footer class="footer">
-      Gaokao-AI-Arena · {TEAM_NAME} · 人—机一致性 (Cohen's κ) 校准模块
+      Gaokao-AI-Arena · {TEAM_NAME} · 在线富文本公式渲染与匿名 PDF 双盲评审系统
     </footer>
   </main>
 
 <script>
-function collectPayload() {{
-  const votes = {{}};
-  let answered = 0;
-  document.querySelectorAll('.match-card').forEach(card => {{
-    const pid = card.dataset.pid;
-    const checked = document.querySelector('input[name="win_' + pid + '"]:checked');
-    const err = document.getElementById('err_' + pid).value;
-    if (checked) answered++;
-    votes[pid] = {{ choice: checked ? checked.value : null, error_flag: err }};
-  }});
-  return {{
-    payload: {{
-      role: document.getElementById('raterRole').value,
-      rater: document.getElementById('raterName').value || 'anon',
-      timestamp: new Date().toISOString(),
-      votes: votes
-    }},
-    answered: answered,
-    total: document.querySelectorAll('.match-card').length
-  }};
+const ARENA_ITEMS = {embedded_json};
+let currentIdx = 0;
+const STORAGE_KEY = "gaokao_ai_arena_draft_v2";
+let stateVotes = {{}};
+
+try {{
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) stateVotes = JSON.parse(saved) || {{}};
+}} catch (e) {{}}
+
+function saveDraft() {{
+  try {{ localStorage.setItem(STORAGE_KEY, JSON.stringify(stateVotes)); }} catch (e) {{}}
 }}
 
-function exportCode(copyNow) {{
-  const res = collectPayload();
-  const jsonStr = JSON.stringify(res.payload);
-  const b64 = "ARENA_V1:" + btoa(unescape(encodeURIComponent(jsonStr)));
-  const box = document.getElementById('outCode');
-  box.value = b64;
-  if (copyNow) {{
-    navigator.clipboard.writeText(b64).then(() => {{
-      alert('已成功复制结果码（已评 ' + res.answered + '/' + res.total + ' 组）！请直接粘贴发给众从帮课题组。');
-    }}).catch(() => {{
-      box.select();
-      alert('请全选复制下方文本框中的结果码（已评 ' + res.answered + '/' + res.total + ' 组）。');
-    }});
+function escapeHtml(s) {{
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}}
+
+/**
+ * 保护 LaTeX 数学公式后再交给 marked 渲染 Markdown，最后调用 KaTeX 精确排版公式
+ * 彻底解决 Markdown 把 $x_1 + x_2$ 里的下划线吞成斜体 <em>、把 \\\\ 吞成单反斜杠的经典顽疾
+ */
+function renderMarkdownAndMath(rawText) {{
+  if (!rawText) return "";
+  let text = String(rawText).replace(/【第2轮追问回答】/g, '<div class="turn2-divider">💬 第 2 轮深度追问回答</div>\\n\\n');
+
+  const codeBlocks = [];
+  const mathBlocks = [];
+
+  // 1. 保护代码块 ```...```
+  text = text.replace(/```[\\s\\S]*?```/g, (m) => {{
+    codeBlocks.push(m);
+    return "\\x00CODE" + (codeBlocks.length - 1) + "\\x00";
+  }});
+
+  // 2. 保护行间公式 $$...$$ 与 \\[...\\]
+  text = text.replace(/\\$\\$([\\s\\S]*?)\\$\\$|\\\\\\[([\\s\\S]*?)\\\\\\]/g, (m, g1, g2) => {{
+    const expr = (g1 !== undefined ? g1 : g2);
+    mathBlocks.push({{ expr: expr, display: true }});
+    return "\\x00MATH" + (mathBlocks.length - 1) + "\\x00";
+  }});
+
+  // 3. 保护行内公式 $...$ 与 \\(...\\)
+  text = text.replace(/\\$(?!\\$)((?:\\\\.|[^$\\n])+?)\\$|\\\\\\(([\\s\\S]*?)\\\\\\)/g, (m, g1, g2) => {{
+    const expr = (g1 !== undefined ? g1 : g2);
+    mathBlocks.push({{ expr: expr, display: false }});
+    return "\\x00MATH" + (mathBlocks.length - 1) + "\\x00";
+  }});
+
+  // 4. 还原代码块并执行 Markdown 渲染
+  text = text.replace(/\\x00CODE(\\d+)\\x00/g, (_, idx) => codeBlocks[Number(idx)]);
+  let htmlOut = "";
+  if (window.marked && typeof window.marked.parse === "function") {{
+    htmlOut = window.marked.parse(text, {{ gfm: true, breaks: true }});
+  }} else {{
+    htmlOut = "<div style='white-space:pre-wrap'>" + escapeHtml(text) + "</div>";
+  }}
+
+  // 5. 用 KaTeX 将保护好的公式直接渲染为精美数学 HTML
+  htmlOut = htmlOut.replace(/\\x00MATH(\\d+)\\x00/g, (_, idx) => {{
+    const item = mathBlocks[Number(idx)];
+    if (window.katex && typeof window.katex.renderToString === "function") {{
+      try {{
+        return window.katex.renderToString(item.expr.trim(), {{
+          displayMode: item.display,
+          throwOnError: false,
+          strict: false
+        }});
+      }} catch (e) {{
+        return "<code>" + escapeHtml(item.expr) + "</code>";
+      }}
+    }}
+    return item.display ? ("$$" + escapeHtml(item.expr) + "$$") : ("$" + escapeHtml(item.expr) + "$");
+  }});
+
+  return htmlOut;
+}}
+
+function renderPills() {{
+  const wrap = document.getElementById("stepPills");
+  let answeredCnt = 0;
+  let htmlPills = "";
+  ARENA_ITEMS.forEach((it, idx) => {{
+    const v = stateVotes[it.pid];
+    const isDone = Boolean(v && v.choice);
+    if (isDone) answeredCnt++;
+    const cls = ["step-pill"];
+    if (idx === currentIdx) cls.push("current");
+    if (isDone) cls.push("done");
+    const check = isDone ? " ✓" : "";
+    htmlPills += `<button type="button" class="${{cls.join(' ')}}" onclick="goStep(${{idx}})">第${{idx + 1}}组·${{it.subject}}${{check}}</button>`;
+  }});
+  wrap.innerHTML = htmlPills;
+  document.getElementById("progressStat").textContent = `已评 ${{answeredCnt}} / ${{ARENA_ITEMS.length}} 组`;
+}}
+
+function renderSideContent(containerEl, linkEl, headerEl, sideLabel, isPdf, textVal, pdfUrl, pagesCnt) {{
+  if (isPdf && pdfUrl) {{
+    headerEl.textContent = `${{sideLabel}}（实机编译 PDF · 共 ${{pagesCnt}} 页）`;
+    linkEl.style.display = "inline-block";
+    linkEl.href = pdfUrl;
+    containerEl.className = "pdf-viewer-wrap";
+    containerEl.innerHTML = `<iframe class="pdf-frame" src="${{pdfUrl}}#view=FitH"></iframe>`;
+  }} else {{
+    headerEl.textContent = sideLabel;
+    linkEl.style.display = "none";
+    containerEl.className = "md-rendered";
+    containerEl.innerHTML = renderMarkdownAndMath(textVal);
   }}
 }}
 
-function downloadJson() {{
-  const res = collectPayload();
-  const blob = new Blob([JSON.stringify(res.payload, null, 2)], {{type:'application/json'}});
-  const a = document.createElement('a');
+function syncVoteButtons() {{
+  const it = ARENA_ITEMS[currentIdx];
+  const rec = stateVotes[it.pid] || {{ choice: null, error_flag: "NONE" }};
+  document.getElementById("btnWinL").classList.toggle("active", rec.choice === "L");
+  document.getElementById("btnWinTIE").classList.toggle("active", rec.choice === "TIE");
+  document.getElementById("btnWinR").classList.toggle("active", rec.choice === "R");
+  document.getElementById("colLeft").classList.toggle("selected-win", rec.choice === "L");
+  document.getElementById("colRight").classList.toggle("selected-win", rec.choice === "R");
+  document.getElementById("errSelect").value = rec.error_flag || "NONE";
+
+  document.getElementById("btnPrev").disabled = (currentIdx === 0);
+  document.getElementById("btnNext").disabled = (currentIdx >= ARENA_ITEMS.length - 1);
+  renderPills();
+}}
+
+function goStep(idx) {{
+  if (idx < 0 || idx >= ARENA_ITEMS.length) return;
+  currentIdx = idx;
+  const it = ARENA_ITEMS[idx];
+  const badgeEl = document.getElementById("stageBadge");
+  badgeEl.textContent = `${{it.subject}} · ${{it.scenarioLabel}}`;
+  badgeEl.className = it.isPdf ? "badge pdf" : "badge";
+  document.getElementById("stageTitle").textContent = `第 ${{idx + 1}}/${{ARENA_ITEMS.length}} 组：${{it.title}}`;
+  document.getElementById("stagePrompt").innerHTML = renderMarkdownAndMath(it.prompt);
+
+  renderSideContent(
+    document.getElementById("leftBody"),
+    document.getElementById("leftPdfLink"),
+    document.getElementById("leftHeaderLabel"),
+    "匿名答卷【左】",
+    it.isPdf, it.leftText, it.leftPdf, it.leftPages
+  );
+  renderSideContent(
+    document.getElementById("rightBody"),
+    document.getElementById("rightPdfLink"),
+    document.getElementById("rightHeaderLabel"),
+    "匿名答卷【右】",
+    it.isPdf, it.rightText, it.rightPdf, it.rightPages
+  );
+
+  syncVoteButtons();
+  window.scrollTo({{ top: 0, behavior: "smooth" }});
+}}
+
+function castVote(choice) {{
+  const it = ARENA_ITEMS[currentIdx];
+  const prev = stateVotes[it.pid] || {{ error_flag: "NONE" }};
+  stateVotes[it.pid] = {{ choice: choice, error_flag: prev.error_flag || "NONE" }};
+  saveDraft();
+  syncVoteButtons();
+
+  // 若还没到最后一题，延迟 260ms 平滑自动翻到下一题，极大提升刷题顺滑感
+  if (currentIdx < ARENA_ITEMS.length - 1) {{
+    setTimeout(() => {{ goStep(currentIdx + 1); }}, 260);
+  }} else {{
+    document.getElementById("submitCard").scrollIntoView({{ behavior: "smooth", block: "center" }});
+  }}
+}}
+
+function updateErrorFlag() {{
+  const it = ARENA_ITEMS[currentIdx];
+  const val = document.getElementById("errSelect").value;
+  const prev = stateVotes[it.pid] || {{ choice: null }};
+  stateVotes[it.pid] = {{ choice: prev.choice, error_flag: val }};
+  saveDraft();
+}}
+
+function setMobileTab(mode) {{
+  const cols = document.getElementById("arenaCols");
+  cols.classList.remove("mode-L", "mode-R");
+  if (mode === "L") cols.classList.add("mode-L");
+  if (mode === "R") cols.classList.add("mode-R");
+  const tabs = document.querySelectorAll("#mobileTabs .m-tab");
+  tabs[0].classList.toggle("active", mode === "BOTH");
+  tabs[1].classList.toggle("active", mode === "L");
+  tabs[2].classList.toggle("active", mode === "R");
+}}
+
+async function submitVotes() {{
+  const answered = Object.values(stateVotes).filter(v => v && v.choice).length;
+  const statusEl = document.getElementById("submitStatus");
+  if (answered === 0) {{
+    statusEl.className = "status-msg err";
+    statusEl.textContent = "请至少完成 1 组题目的盲选后再提交！";
+    return;
+  }}
+
+  const payload = {{
+    role: document.getElementById("raterRole").value,
+    rater: (document.getElementById("raterName").value || "anonymous").trim(),
+    answered_count: answered,
+    total_count: ARENA_ITEMS.length,
+    votes: stateVotes,
+    user_agent: navigator.userAgent.slice(0, 180)
+  }};
+
+  const dbCfg = window.GAOKAO_ARENA_DB || {{}};
+  if (dbCfg.supabaseUrl && dbCfg.supabaseAnonKey) {{
+    const btn = document.getElementById("btnSubmitDb");
+    btn.disabled = true;
+    statusEl.className = "status-msg";
+    statusEl.textContent = "正在加密写入云端数据库……";
+    try {{
+      const endpoint = dbCfg.supabaseUrl.replace(/\\/+$/, "") + "/rest/v1/" + (dbCfg.tableName || "arena_votes");
+      const resp = await fetch(endpoint, {{
+        method: "POST",
+        headers: {{
+          "Content-Type": "application/json",
+          "apikey": dbCfg.supabaseAnonKey,
+          "Authorization": "Bearer " + dbCfg.supabaseAnonKey,
+          "Prefer": "return=minimal"
+        }},
+        body: JSON.stringify(payload)
+      }});
+      if (!resp.ok) {{
+        const errTxt = await resp.text();
+        throw new Error("HTTP " + resp.status + ": " + errTxt.slice(0, 160));
+      }}
+      localStorage.removeItem(STORAGE_KEY);
+      statusEl.className = "status-msg ok";
+      statusEl.innerHTML = `🎉 提交成功！已将您的 ${{answered}} 组盲评数据直接存入「众从帮」云端数据库，无需任何复制操作，感谢参与！`;
+      btn.textContent = "✓ 已成功提交入库";
+      return;
+    }} catch (err) {{
+      btn.disabled = false;
+      statusEl.className = "status-msg err";
+      statusEl.textContent = "云端入库异常（" + err.message + "），已自动为您下载本地备份 JSON 文件。";
+    }}
+  }} else {{
+    statusEl.className = "status-msg warn";
+    statusEl.style.color = "#b45309";
+    statusEl.textContent = "提示：云端数据库连接待激活（db_config.js），已自动为您导出 .json 投票文件。";
+  }}
+
+  // 兜底：若尚未填入 Supabase Key 或网络断连，自动触发零结果码的干净 .json 文件下载
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {{ type: "application/json" }});
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = 'gaokao_arena_vote_' + (res.payload.rater || 'anon') + '.json';
+  a.download = "arena_vote_" + payload.rater + ".json";
   a.click();
 }}
+
+window.addEventListener("DOMContentLoaded", () => {{
+  if (ARENA_ITEMS.length > 0) goStep(0);
+}});
 </script>
 </body>
 </html>"""
 
     (docs_dir / "arena.html").write_text(arena_html, encoding="utf-8")
-    print(f"[OK] 已生成 GitHub Pages 师生双盲评审台 -> {docs_dir / 'arena.html'}")
+    print(f"[OK] 已生成沉浸式富文本+PDF内嵌版双盲评审台 -> {docs_dir / 'arena.html'} (含 {len(s2_pool[:s2_quota])*2} 份盲化 PDF)")
     print(f"[OK] 私密揭盲表仅保存在本地未入库目录 -> {key_save_path}")
 
 

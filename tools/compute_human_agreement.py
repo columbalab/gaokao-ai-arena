@@ -14,8 +14,24 @@ import argparse
 import base64
 from collections import Counter
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List
+import urllib.request
+
+
+def fetch_supabase_submissions(supabase_url: str, api_key: str, table: str = "arena_votes") -> List[Dict[str, Any]]:
+    url = f"{supabase_url.rstrip('/')}/rest/v1/{table}?select=*"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "apikey": api_key,
+            "Authorization": f"Bearer {api_key}",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        rows = json.loads(resp.read().decode("utf-8"))
+        return [r for r in rows if isinstance(r, dict) and isinstance(r.get("votes"), dict)]
 
 
 def parse_submissions(input_path: Path) -> List[Dict[str, Any]]:
@@ -51,11 +67,18 @@ def cohens_kappa(y1: List[str], y2: List[str], labels: List[str]) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description="计算师生人工盲评与 AI 裁判的一致性系数 Cohen's kappa")
     parser.add_argument("--key", type=Path, required=True, help="human_arena_key.json 路径")
-    parser.add_argument("--votes", type=Path, required=True, help="汇总的 ARENA_V1 结果码 txt 文件或 json 目录")
+    parser.add_argument("--votes", type=Path, default=None, help="本地投票 JSON 目录（可选，若走云数据库则无需传）")
+    parser.add_argument("--supabase-url", type=str, default=os.environ.get("SUPABASE_URL", ""), help="Supabase Project URL")
+    parser.add_argument("--supabase-key", type=str, default=os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""), help="Supabase Service Role Key")
     args = parser.parse_args()
 
     key_items = json.loads(args.key.read_text(encoding="utf-8"))
-    subs = parse_submissions(args.votes)
+    if args.supabase_url and args.supabase_key:
+        subs = fetch_supabase_submissions(args.supabase_url, args.supabase_key)
+    elif args.votes:
+        subs = parse_submissions(args.votes)
+    else:
+        raise SystemExit("请传入 --supabase-url / --supabase-key 直接从云端拉库，或传入 --votes 本地目录。")
     if not subs:
         raise SystemExit("未读取到任何有效投票记录。")
 
